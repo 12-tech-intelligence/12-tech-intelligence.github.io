@@ -47,3 +47,4 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 3
 @media(max-width:860px){.hero{grid-template-columns:1fr;gap:40px;padding-block:32px 64px}.why .wrap{grid-template-columns:1fr}ol{grid-template-columns:1fr 1fr}section.plain{padding-block:60px}}
 @media(max-width:520px){ol,.services div{grid-template-columns:1fr}.report{padding:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+footer a{color:var(--sand)}
