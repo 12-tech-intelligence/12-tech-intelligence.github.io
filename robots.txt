@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://12-tech-intelligence.github.io/sitemap.xml

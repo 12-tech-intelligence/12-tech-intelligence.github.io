@@ -50,3 +50,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 3
 footer a{color:var(--sand)}
 .why a{color:#fff}.why a:focus-visible{outline-color:#fff}
 .btn.alt{background:transparent;color:var(--copper);box-shadow:inset 0 0 0 2px var(--copper);margin-left:8px}.btn.alt:hover{background:var(--soft)}@media(max-width:520px){.btn.alt{margin:12px 0 0}}
+/* support pages */
+nav a[aria-current]{font-weight:600;text-decoration-color:var(--copper);text-decoration-thickness:3px}
+.intro{padding-block:48px 72px}
+.intro .lead{font-size:1.2rem;margin-top:22px;max-width:52ch}
+ol.cinq{grid-template-columns:repeat(5,1fr);gap:32px 28px}
+.who{display:block;color:var(--muted);font-size:.95rem;margin-top:4px}
+.cible{font-weight:600}
+.reserve{margin-top:36px}
+.btn.first{margin-left:0}
+@media(max-width:980px){ol.cinq{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){ol.cinq{grid-template-columns:1fr}}

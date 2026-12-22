@@ -25,13 +25,17 @@
    ============================================================ */
 const CONFIG = {
   batterie: {
-    capaciteWh: 5120,        // [estimate] one common 48 V / 100 Ah lithium battery
+    modules: 2,              // two batteries: one can fail or be serviced, the other carries on
+    moduleWh: 5120,          // [estimate] one common 48 V / 100 Ah lithium battery
     niveauDepart: 85,        // % when the page opens
-    reserve: 20              // % kept back to protect the battery
+    reserve: 20,             // % kept back to protect the battery
+    delestageBas: 45,        // % where comfort loads are switched off to protect the essentials
+    delestageHaut: 60        // % where they come back
   },
   solaire: {
     creteW: 2000,            // [estimate] panel power, sized to cover a day's use
-    kWhParKWcParJour: 3.69   // [source] PVGIS yearly average for Kinshasa, 14% losses
+    kWhParKWcParJour: 3.69,  // [source] PVGIS yearly average for Kinshasa, 14% losses
+    couvert: 0.35            // [estimate] share of an average day left under heavy cloud
   },
   onduleur: { rendement: 0.92 },     // [estimate] 8% lost in conversion
   reseauSNEL: { chargeurW: 500 },    // [estimate] battery charging power from the grid
@@ -39,6 +43,7 @@ const CONFIG = {
     refrigerateur: 24,       // [source] WHO sheet, Vestfrost VLS 204A: 0.57 kWh/24 h at 43 °C
     baieReseau: 60,          // [estimate] router, switch, recorder, data logger
     wifi: 12,                // [estimate]
+    supervision: 8,          // [estimate] monitoring gateway and sensors
     cameras: 24,             // [estimate] 4 cameras x 6 W
     eclairageNuit: 100,      // [estimate] LED, inside and outside
     eclairageJour: 30,       // [estimate]
@@ -48,6 +53,44 @@ const CONFIG = {
   heureDepart: 18.75,        // 18:45, just after sunset
   minutesParSeconde: 2       // simulated minutes per real second
 };
+
+/* ============================================================
+   THREE-YEAR SCENARIO: same equipment, managed two ways.
+   Every incident below is INVENTED for the demo. Replace them with
+   real records after the first site audits.
+   jour = day of the incident (0-1094), durations in hours
+   ============================================================ */
+const INCIDENTS = [
+  { jour: 47, h: 10, titre: 'Routeur bloqué', cause: 'Logiciel figé après une micro-coupure.',
+    sans: { reseau: 72, note: "Personne n'est prévenu. Un visiteur redémarre l'appareil trois jours plus tard." },
+    avec: { reseau: 0.2, note: 'Alerte automatique, redémarrage à distance. Mise à jour du logiciel planifiée.' } },
+  { jour: 131, h: 11, titre: 'Surcharge électrique', cause: 'Une bouilloire branchée sur le circuit essentiel.',
+    sans: { energie: 7, note: "Le disjoncteur saute. Personne ne sait lequel réarmer." },
+    avec: { energie: 0.3, note: 'Le référent réarme le bon disjoncteur, guidé par téléphone. Prise étiquetée « interdit ».' } },
+  { jour: 318, h: 14, titre: 'Batterie 1 : borne desserrée', cause: 'Une connexion chauffe et abîme la batterie.',
+    sans: { note: "La batterie 1 s'arrête. La batterie 2 cache la panne : personne ne la voit." },
+    avec: { note: 'La sonde signale la chaleur. Le technicien resserre la borne le lendemain, sans coupure.' } },
+  { jour: 402, h: 9, titre: 'Forfait de données expiré', cause: 'La carte SIM principale n\'a pas été rechargée.',
+    sans: { reseau: 216, note: 'Neuf jours hors ligne, le temps de trouver qui doit payer.' },
+    avec: { reseau: 0, note: 'La deuxième SIM prend le relais. Le renouvellement est inscrit au calendrier.' } },
+  { jour: 487, h: 16, titre: 'Orage et surtension', cause: 'La foudre tombe près de la ligne SNEL.',
+    sans: { energie: 26, reseau: 26, note: 'Protection déclenchée. Le site attend un électricien toute une journée.' },
+    avec: { energie: 2.7, reseau: 2.7, note: 'Contrôle guidé, puis réarmement. Cartouche du parafoudre remplacée le lendemain.' } },
+  { jour: 566, h: 13, titre: 'Onduleur 1 en panne', cause: 'Ventilateur bouché par la poussière.',
+    sans: { note: "L'onduleur 2 prend tout. Le site n'a plus de secours, et personne ne le sait." },
+    avec: { note: "L'onduleur 2 prend le relais. Appareil échangé en trois jours, sans coupure." } },
+  { jour: 742, h: 8, titre: 'Batterie 2 affaiblie', cause: 'Décharges trop profondes répétées.',
+    sans: { effet: "coupures de nuit", note: "Elle ne garde plus que 30 % de sa capacité. Les coupures de nuit commencent." },
+    avec: { note: 'Pas de panne : les deux batteries se partagent le travail et sont testées à chaque visite.' } },
+  { jour: 861, h: 19, titre: 'Onduleur 2 en panne', cause: "Il travaille seul et trop chaud depuis dix mois.",
+    sans: { effet: "retour à la SNEL seule", note: "Plus de solaire ni de batterie. Sans budget de réparation, le site dépend de la SNEL." },
+    avec: { note: 'Pas de panne : le premier onduleur a été remplacé, la charge reste partagée.' } }
+];
+const EFFETS = {                 // what each unmanaged failure does to the equipment
+  sans: { batterie1Perdue: 318, batterie2Faible: 742, batterie2Reste: 0.3, onduleursPerdus: 861, saleteParJour: 0.0006, saleteMax: 0.35 },
+  avec: { saleteMax: 0.05, entretienJours: [236, 601, 966], entretienH: 1.5 }
+};
+const PANNES_SNEL = [[505, 4], [905, 4]];   // [day, length in days]: whole-grid faults, same for everyone
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,11 +99,12 @@ const CONFIG = {
 <style>
 :root{--ink:#0E1B26;--ink2:#172836;--sand:#F5F0E8;--dim:#B4BCC2;--copper:#A8521F;--solar:#E9A23B;--line:#2C3E4C}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;height:100dvh;background:var(--ink);color:var(--sand);font:16px/1.4 "IBM Plex Sans","Segoe UI",Arial,sans-serif}
+h1 a{color:inherit}
+body{margin:0;overflow-x:clip}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;height:100vh;height:100dvh;min-height:620px}
+body{background:var(--ink);color:var(--sand);font:16px/1.4 "IBM Plex Sans","Segoe UI",Arial,sans-serif}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding:12px 20px}
 h1{font:700 1.05rem Sora,"Segoe UI",sans-serif;margin:0}
-h1 a{color:inherit}
 .pilote{font-weight:600;color:var(--ink);background:var(--solar);padding:4px 12px;border-radius:4px}
 #scene{position:relative;overflow:hidden;min-height:0;touch-action:none}
 #scene canvas{display:block}
@@ -100,17 +144,62 @@ button:hover{border-color:var(--sand)}
  .lbl{font-size:12px;padding:1px 5px}
  #etat{left:14px;bottom:10px;font-size:.9rem}
 }
+.lbl.sec{display:none}.pres .lbl.sec{display:block}
+@media(max-width:760px){#scene:not(.pres) .lbl.mob{display:none}}
+/* ---- reading sections ---- */
+.bande{padding:clamp(36px,5vw,68px) max(20px,calc((100vw - 1120px)/2))}
+.sable{background:var(--sand);color:var(--ink);--dim:#5A5048;--line:#D8CFC1}
+.cuivre{background:var(--copper);color:#fff;--dim:#fff;--line:#C98055}
+.bande h2{font:700 clamp(1.6rem,3.6vw,2.4rem)/1.12 Sora,"Segoe UI",sans-serif;letter-spacing:-.01em;margin:0 0 12px;max-width:24em;text-wrap:balance}
+.bande h3{font:700 1.08rem/1.3 Sora,"Segoe UI",sans-serif;margin:0 0 6px}
+.bande p{max-width:66ch;margin:0 0 14px}.bande a{color:inherit}
+.petit{color:var(--dim);font-size:.9rem}
+.deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px 48px;margin-top:22px}
+.deux>*{min-width:0}
+.compteurs{display:grid;gap:18px;align-content:start}
+.gros{font:700 clamp(2rem,5vw,2.9rem)/1.05 Sora,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;display:block}
+.boutons{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+#journal{list-style:none;margin:0;padding:0;max-height:400px;overflow-y:auto;border-top:1px solid var(--line)}
+#journal li{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:2px 14px;padding:11px 0;border-bottom:1px solid var(--line)}
+#journal time{color:var(--dim);font-variant-numeric:tabular-nums}
+#journal b::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;background:#4FB3A3}
+#journal .alerte b::before{background:var(--solar)}#journal .panne b::before{background:#E08A52;transform:rotate(45deg)}
+#journal span{grid-column:2;color:var(--dim)}
+.sable button{color:var(--ink);border-color:#8b8072}.sable button:hover{border-color:var(--ink)}
+.sable button[aria-pressed=true]{background:var(--ink);color:var(--sand);border-color:var(--ink)}
+.suivi{display:grid;gap:26px;margin:24px 0 10px}
+.rang{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:8px 28px;align-items:end;border-top:2px solid var(--ink);padding-top:14px}
+.mois{display:grid;grid-template-columns:repeat(36,minmax(0,1fr));gap:2px;height:110px;align-items:end;border-bottom:1px solid var(--ink)}
+.mois i{background:var(--c);min-height:2px}
+.axe{grid-column:2;display:grid;grid-template-columns:repeat(3,1fr);font-size:.85rem;color:var(--dim)}
+.inc{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.15fr);gap:10px 28px}
+.inc p{margin:0}.inc strong{display:block}
+.inc .ko strong{color:var(--copper)}.inc .ok strong{color:#17675C}
+.couches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 32px;margin-top:22px}
+.couches>div{border-top:2px solid var(--solar);padding-top:12px}
+.couches p{color:var(--dim);margin-bottom:10px}
+.chaine{counter-reset:n;list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.chaine li{border-top:1px solid #fff;padding-top:10px}.chaine b{display:block;font:700 1.05rem Sora,"Segoe UI",sans-serif}
+.cal{margin:20px 0 0}.cal>div{display:grid;grid-template-columns:9em minmax(0,1fr) 13em;gap:4px 24px;padding:14px 0;border-top:1px solid var(--line)}
+.cal dt{font:700 1rem Sora,"Segoe UI",sans-serif;color:var(--ink)}.cal dd:last-child{color:var(--dim)}
+.causes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px;margin:22px 0}
+.causes>div{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:860px){.deux,.causes,.inc,.rang{grid-template-columns:minmax(0,1fr)}.axe{grid-column:1}.couches{grid-template-columns:repeat(2,minmax(0,1fr))}.chaine{grid-template-columns:minmax(0,1fr);gap:12px}.cal>div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.couches{grid-template-columns:minmax(0,1fr)}.mois{height:84px;gap:1px}#journal li{grid-template-columns:5.4em minmax(0,1fr)}}
+@media(max-width:760px){.app{min-height:560px}#couvert,#vitesse,#pause,#noms,#snel{flex:1 1 auto;min-height:44px;min-width:0}}
 </style>
 
-<!-- Three.js from a CDN, fixed version, no install -->
+<!-- Three.js 0.188.0, hosted with the site so it does not depend on another server -->
 <script type="importmap">
 {"imports":{
- "three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
- "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+ "three":"../assets/three/three.module.js",
+ "three/addons/controls/OrbitControls.js":"../assets/three/OrbitControls.js",
+ "three/addons/renderers/CSS2DRenderer.js":"../assets/three/CSS2DRenderer.js"
 }}
 </script>
 </head>
 <body>
+<div class="app">
 <header>
   <h1><a href="../">12 Tech Intelligence</a> : centre de santé, Kinshasa</h1>
   <span class="pilote">Simulation – projet pilote</span>
@@ -135,13 +224,101 @@ button:hover{border-color:var(--sand)}
     <input id="heure" type="range" min="0" max="23.98" step="0.01">
     <output id="oHeure" for="heure"></output>
   </div>
+  <button id="couvert" type="button" aria-pressed="false">Temps couvert</button>
   <button id="pause" type="button">Pause</button>
   <button id="vitesse" type="button" aria-pressed="false">Accélérer ×10</button>
   <button id="noms" type="button" aria-pressed="true">Masquer les noms</button>
 </div>
 
+</div>
+
+<section class="bande" id="s-journal">
+  <h2>Journal de disponibilité en direct</h2>
+  <p>Chaque coupure, bascule et réparation de la scène est notée ici, comme dans un vrai centre de supervision. Provoquez une coupure ou une panne et lisez la suite.</p>
+  <div class="deux">
+    <div class="compteurs">
+      <div><span class="gros" id="dClin"></span>Clinique alimentée</div>
+      <div><span class="gros" id="dSnel"></span>Réseau SNEL présent</div>
+      <p class="petit" id="dTemps"></p>
+      <div class="boutons">
+        <button id="pOnd" type="button">Panne d'onduleur</button>
+        <button id="pNet" type="button">Panne d'internet</button>
+      </div>
+      <p class="petit">Utilisez « Accélérer ×10 » pour voir la réparation arriver. Délais simulés.</p>
+    </div>
+    <ol id="journal" tabindex="0" aria-label="Journal des évènements"></ol>
+  </div>
+</section>
+
+<section class="bande sable" id="s-3ans">
+  <h2>Même matériel, deux façons de le gérer</h2>
+  <p>Trois ans simulés sur le même site, avec la même météo et les mêmes pannes de réseau. Seul le suivi change. Pendant deux ans, les deux sites solaires semblent presque identiques ; la différence apparaît la troisième année. Les barres montrent les heures sans courant de chaque mois.</p>
+  <div class="boutons" role="group" aria-label="Rythme des coupures SNEL">
+    <button type="button" data-coup="12" aria-pressed="true">SNEL coupée 12 h par jour</button>
+    <button type="button" data-coup="16" aria-pressed="false">SNEL coupée 16 h par jour</button>
+  </div>
+  <div class="suivi" id="suivi"></div>
+  <p class="petit">Scénario fictif : les incidents et leurs durées sont des hypothèses, pas des résultats de 12 Tech. Les 12 h correspondent à la rotation décrite par la SNEL en octobre 2026, les 16 h aux zones les plus touchées selon Mediacongo.</p>
+  <h2 style="margin-top:44px">Les notes d'incident</h2>
+  <p>Le piège : un appareil de secours cache la première panne. Sans supervision, on la découvre à la deuxième.</p>
+  <div id="incidents"></div>
+</section>
+
+<section class="bande" id="s-infra">
+  <h2>Ce qui garde la clinique allumée</h2>
+  <p>Chaque couche a un secours et envoie son état. « Montrer » déplace la caméra vers l'équipement.</p>
+  <div class="couches" id="couches"></div>
+</section>
+
+<section class="bande sable" id="s-causes">
+  <h2>Pourquoi tant de sites solaires s'arrêtent</h2>
+  <p>Dans une enquête menée en 2021 auprès de 24 centres de santé au Malawi, <b>87,5 % des centres</b> avaient un système solaire en panne ou affaibli. Les systèmes fonctionnaient en général 2 à 4 ans avant de se dégrader.</p>
+  <div class="causes">
+    <div><h3>Batteries : 76 % des pannes</h3><p>Notre réponse : température et charge suivies en continu, test à chaque visite, fonds de remplacement prévu dès la signature.</p></div>
+    <div><h3>Onduleurs : 11 %</h3><p>Notre réponse : deux appareils qui se partagent la charge, filtres nettoyés, un appareil de rechange à Kinshasa.</p></div>
+    <div><h3>Vol de composants : 8 %</h3><p>Notre réponse : local fermé, fixations antivol, caméras et alerte dès qu'un panneau est débranché.</p></div>
+    <div><h3>Personne n'est responsable</h3><p>Notre réponse : un nom pour chaque tâche, un journal partagé et un rapport mensuel que le bailleur peut vérifier.</p></div>
+    <div><h3>Tension instable</h3><p>En RDC, la tension n'était correcte que 73,9 % du temps dans 25 centres suivis. Notre réponse : protection de tension, parafoudre et mise à la terre contrôlée.</p></div>
+    <div><h3>Charges ajoutées sans calcul</h3><p>Notre réponse : circuits essentiels séparés, prises étiquetées, bilan de consommation refait chaque année.</p></div>
+  </div>
+  <p><b>Pourquoi cela compte.</b> Une étude sur 303 établissements en RDC associe au moins 22 heures de courant fiable par jour à une mortalité hospitalière inférieure de 41 %.</p>
+</section>
+
+<section class="bande cuivre" id="s-reponse">
+  <h2>Quand une alerte arrive</h2>
+  <ol class="chaine">
+    <li><b>Détecter</b>La supervision signale l'écart. Objectif : 5 minutes.</li>
+    <li><b>Trier</b>Le bureau de Johannesburg ouvre un ticket et fixe la priorité. Objectif : 15 minutes.</li>
+    <li><b>Réparer à distance</b>Redémarrage, bascule, ou appel au référent de la clinique.</li>
+    <li><b>Se déplacer</b>Le technicien de Kinshasa part avec la bonne pièce. Objectif : 48 heures à Kinshasa.</li>
+    <li><b>Noter et prévenir</b>Début, cause, action, durée, et ce qui évitera la prochaine panne.</li>
+  </ol>
+  <p style="margin-top:22px">Ces délais sont des objectifs à tester pendant le projet pilote, pas encore des engagements. <a href="../support/">Voir qui fait quoi</a></p>
+</section>
+
+<section class="bande sable" id="s-plan">
+  <h2>Le plan de maintenance</h2>
+  <dl class="cal">
+    <div><dt>En continu</dt><dd>Charge et température des batteries, production solaire, tension SNEL, froid des vaccins, internet.</dd><dd>Supervision automatique</dd></div>
+    <div><dt>Chaque semaine</dt><dd>Production comparée à la météo, sauvegardes vérifiées, alertes répétées analysées.</dd><dd>Bureau de Johannesburg</dd></div>
+    <div><dt>Chaque mois</dt><dd>Panneaux nettoyés tôt le matin, ventilation dégagée, contrôle visuel, rapport de disponibilité envoyé.</dd><dd>Référent de la clinique et bureau</dd></div>
+    <div><dt>Deux fois par an</dt><dd>Serrage des bornes, test des batteries, essai réel de coupure SNEL, test de la deuxième SIM, mises à jour de sécurité.</dd><dd>Technicien de Kinshasa</dd></div>
+    <div><dt>Chaque année</dt><dd>Mise à la terre mesurée, bilan de consommation refait, stock de pièces et fonds batteries révisés, formation du personnel.</dd><dd>Technicien et direction de la clinique</dd></div>
+  </dl>
+  <h3 style="margin-top:28px">Qui paie la prochaine batterie ?</h3>
+  <p>La question doit être réglée avant l'installation. 12 Tech ne vend pas de matériel : le propriétaire ou le bailleur alimente un fonds de remplacement séparé, et 12 Tech indique à l'avance quand il faudra l'utiliser.</p>
+</section>
+
+<section class="bande" id="s-sources">
+  <h3>Sources</h3>
+  <p class="petit"><a href="https://solar-aid.org/wp-content/uploads/2022/04/Powering-Healthcare-Malawi-March-2022.pdf">SolarAid, Malawi, 2022</a> · <a href="https://www.pnas.org/doi/pdf/10.1073/pnas.2538126123">Étude PNAS, 303 établissements en RDC</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13000117/">Qualité du courant, 25 centres suivis en RDC</a> · <a href="https://pano5news.net/desserte-en-electricite-la-snel-annonce-135-mw-supplementaires-pour-renforcer-lalimentation-de-kinshasa/">Rotation SNEL, Pano 5 News, octobre 2026</a> · <a href="https://www.mediacongo.net/article-actualite-170888_noel_a_kinshasa_guirlandes_a_gombe_obscurite_dans_plusieurs_communes.html">Coupures à Kinshasa, Mediacongo, décembre 2026</a></p>
+  <p class="petit">Simulation pour un projet pilote. Le dimensionnement électrique doit être validé par un ingénieur avant toute installation.</p>
+</section>
+
 <script>
-/* Shown if the CDN can't be reached */
+/* Shown if the 3D scene can't start */
+addEventListener('error', () => { const a = document.getElementById('attente');
+  if (a) a.textContent = "La scène 3D ne peut pas s'afficher sur cet appareil. Essayez un navigateur récent ou un autre appareil."; });
 setTimeout(() => { const a = document.getElementById('attente');
   if (a) a.textContent = "La scène 3D n'a pas pu se charger. Vérifiez la connexion internet, puis rechargez la page."; }, 15000);
 </script>
@@ -155,6 +332,7 @@ const $ = id => document.getElementById(id);
 
 /* ============ 1. ENERGY MODEL (no 3D in here) ============ */
 const B = CONFIG.batterie, C = CONFIG.charges;
+B.capaciteWh = B.modules * B.moduleWh;
 const reserveWh = B.capaciteWh * B.reserve / 100;
 
 // Optional start values in the address, e.g. index.html#h=21&coupure=1&bat=40
@@ -167,21 +345,24 @@ const etat = {
   snel: q.get('coupure') !== '1',
   clinique: true,
   pause: q.get('pause') === '1',
-  rapide: false
+  rapide: false,
+  couvert: false,
+  delestage: false,                       // comfort loads switched off to protect the essentials
+  jour: 1, ecoule: 0, hClinique: 0, hSnel: 0   // simulated hours since the page opened
 };
 
 // Sun from 6:00 to 18:00. The curve is scaled so a full day adds up to the PVGIS average.
-function solaireW(h) {
+function solaireW(h, meteo = etat.couvert ? CONFIG.solaire.couvert : 1) {
   if (h <= 6 || h >= 18) return 0;
   const pointe = CONFIG.solaire.creteW * CONFIG.solaire.kWhParKWcParJour * Math.PI / 24;
-  return pointe * Math.sin(Math.PI * (h - 6) / 12);
+  return meteo * pointe * Math.sin(Math.PI * (h - 6) / 12);
 }
 const estNuit = h => h < 6.25 || h > 17.75;
 const estOuvert = h => h >= C.ouverture && h < C.fermeture;
-function chargeW(h) {
-  return C.refrigerateur + C.baieReseau + C.wifi + C.cameras
-    + (estNuit(h) ? C.eclairageNuit : C.eclairageJour)
-    + (estOuvert(h) ? C.ordinateurs : 0);
+function chargeW(h, delestage = etat.delestage) {
+  return C.refrigerateur + C.baieReseau + C.wifi + C.cameras + C.supervision
+    + (estNuit(h) ? C.eclairageNuit : C.eclairageJour) * (delestage ? 0.5 : 1)
+    + (estOuvert(h) && !delestage ? C.ordinateurs : 0);
 }
 // What the battery must supply once the sun has done its part
 const tirageW = h => chargeW(h) / CONFIG.onduleur.rendement - solaireW(h);
@@ -193,6 +374,8 @@ function avancer(dtH) {
   else etat.wh += solaireW(h) * dtH;
   etat.wh = THREE.MathUtils.clamp(etat.wh, 0, B.capaciteWh);
   verifierReserve();
+  etat.ecoule += dtH; if (etat.clinique) etat.hClinique += dtH; if (etat.snel) etat.hSnel += dtH;
+  if (h + dtH >= 24) etat.jour++;
   etat.heure = (h + dtH) % 24;
 }
 // At the reserve the clinic stops. It restarts with SNEL, or 5 points above the reserve.
@@ -200,6 +383,9 @@ function verifierReserve() {
   if (etat.snel) etat.clinique = true;
   else if (etat.wh <= reserveWh && tirageW(etat.heure) > 0) etat.clinique = false;
   else if (etat.wh >= reserveWh + B.capaciteWh * 0.05) etat.clinique = true;
+  const pct = etat.wh / B.capaciteWh * 100;
+  if (etat.snel || pct >= B.delestageHaut) etat.delestage = false;
+  else if (pct <= B.delestageBas) etat.delestage = true;
 }
 verifierReserve();
 
@@ -221,6 +407,7 @@ const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 220);
 const orbite = new OrbitControls(camera, rendu.domElement);
 orbite.enableDamping = true;
 orbite.maxPolarAngle = 1.5; orbite.minDistance = 8; orbite.maxDistance = 45;
+orbite.enableZoom = matchMedia('(pointer:coarse)').matches;   // on a computer the wheel scrolls the page
 
 const soleil = new THREE.DirectionalLight(0xfff1d6, 3);
 soleil.castShadow = true;
@@ -241,8 +428,8 @@ function cylindre(r1, r2, h, m, x, y, z, parent = scene) {
   const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 14), m);
   c.position.set(x, y, z); c.castShadow = true; parent.add(c); return c;
 }
-function nom(texte, x, y, z) {
-  const d = document.createElement('div'); d.className = 'lbl'; d.textContent = texte;
+function nom(texte, x, y, z, proche) {            // proche: only shown when the camera is close
+  const d = document.createElement('div'); d.className = proche === 'mob' ? 'lbl mob' : proche ? 'lbl sec' : 'lbl'; d.textContent = texte;
   const o = new CSS2DObject(d); o.position.set(x, y, z); o.center.set(0.5, 1.45); scene.add(o);
 }
 let graine = 7;                                   // fixed seed: same neighbourhood every time
@@ -333,9 +520,17 @@ boite(5.4, 0.59, 0.08, matEnseigne, 3.2, 3.42, -0.12);
 document.fonts?.load('700 66px Sora').then(() => { peindreEnseigne(); texEnseigne.needsUpdate = true; });
 
 // Technical room, left
-boite(0.95, 1.15, 0.55, blanc, -5.3, 0.82, -3); boite(0.6, 0.08, 0.02, voyant, -5.3, 1.15, -2.71);
-boite(0.85, 0.75, 0.3, bas, -3.95, 1.75, -3.25); boite(0.4, 0.2, 0.02, ecran, -3.95, 1.85, -3.09);
-boite(0.05, 1.3, 0.05, sombre, -3.95, 2.75, -3.35); boite(0.9, 0.05, 0.05, sombre, -4.75, 1.45, -3.35);
+for (const x of [-5.4, -4.3]) { boite(0.95, 1.15, 0.55, blanc, x, 0.82, -3); boite(0.6, 0.08, 0.02, voyant, x, 1.15, -2.71); }   // two batteries
+const voyantOnd1 = mat(0x17675c, { emissive: 0x2fd0a8 });
+for (const [x, v] of [[-4.45, voyantOnd1], [-3.5, voyant]]) {                                   // two inverters
+  boite(0.75, 0.75, 0.3, bas, x, 2.05, -3.25); boite(0.36, 0.18, 0.02, ecran, x, 2.15, -3.09); boite(0.12, 0.06, 0.02, v, x, 1.85, -3.09); }
+boite(0.62, 0.85, 0.2, gris, -5.45, 2.05, -3.3); for (let i = 0; i < 4; i++) boite(0.09, 0.16, 0.03, sombre, -5.63 + i * 0.12, 2.15, -3.19); // protection panel
+boite(0.2, 0.09, 0.03, mat(0xe9a23b), -5.45, 1.85, -3.19);                                      // surge protector
+boite(0.34, 0.44, 0.12, blanc, -2.72, 2.05, -3.32); boite(0.18, 0.05, 0.02, voyant, -2.72, 2.12, -3.25); // monitoring gateway
+boite(0.5, 1.5, 1, gris, -5.7, 0.99, -0.9); boite(0.02, 1.3, 0.03, sombre, -5.44, 0.99, -0.9);           // spare-parts cabinet
+cylindre(0.03, 0.03, 1, mat(0xb8743a, { metalness: 0.7, roughness: 0.4 }), -6.5, 0.35, -3.2);            // earth rod
+cylindre(0.03, 0.03, 1.5, poteau, -5.6, 4.4, -3.4); boite(0.3, 0.5, 0.1, blanc, -5.6, 5.1, -3.4);          // 4G antenna, two SIMs
+for (const x of [-5.45, -4.45, -3.5]) boite(0.05, 0.75, 0.05, sombre, x, 2.8, -3.35); boite(2.8, 0.05, 0.05, sombre, -4.1, 1.52, -3.35);
 boite(0.8, 1.9, 0.8, sombre, -1.95, 1.19, -2.95);
 for (let i = 0; i < 6; i++) { boite(0.66, 0.16, 0.02, gris, -1.95, 0.55 + i * 0.27, -2.54); boite(0.16, 0.05, 0.02, voyant, -1.77, 0.55 + i * 0.27, -2.52); }
 // Consultation room, right
@@ -367,12 +562,16 @@ for (const [x, y, z, r] of [[-6.1, 3.62, 3.3, 0.5], [6.1, 3.62, 2.9, -0.5], [-0.
 
 /* ============ 6. FRENCH LABELS ============ */
 nom('Panneaux solaires', 3.2, 4.5, -2.4);
-nom('Batterie', -5.3, 1.45, -2.7);
-nom('Onduleur', -3.95, 2.3, -3.1);
-nom('Baie réseau', -1.95, 1.75, -2.5);
-nom('Wi-Fi', -0.9, 4.3, -0.2);
-nom('Caméra', -6.1, 3.8, 3.3);
-nom('Caméra', 6.1, 3.8, 2.9);
+nom('2 batteries', -4.85, 1.0, -2.7);
+nom('2 onduleurs', -3.95, 2.4, -3.1, 'mob');
+nom('Protections', -5.45, 2.5, -3.1, true);
+nom('Supervision', -2.72, 2.35, -3.1, true);
+nom('Pièces de rechange', -5.5, 1.75, -0.9, true);
+nom('Antenne 4G, 2 SIM', -5.6, 5.4, -3.4, true);
+nom('Baie réseau', -1.95, 1.75, -2.5, 'mob');
+nom('Wi-Fi', -0.9, 4.3, -0.2, 'mob');
+nom('Caméra', -6.1, 3.8, 3.3, 'mob');
+nom('Caméra', 6.1, 3.8, 2.9, 'mob');
 nom('Réfrigérateur à vaccins', 4.8, 1.45, -2.5);
 nom('Réseau SNEL', 8.4, 6, -5.4);
 
@@ -385,7 +584,7 @@ const etoiles = new THREE.Points(new THREE.BufferGeometry().setAttribute('positi
 scene.add(etoiles);
 
 /* ============ 7. DAY, NIGHT AND POWER ON THE SCENE ============ */
-const NUIT = new THREE.Color(0x0b1622), JOUR = new THREE.Color(0xa9cddb), AUBE = new THREE.Color(0xdf9a5c);
+const NUIT = new THREE.Color(0x0b1622), JOUR = new THREE.Color(0xa9cddb), AUBE = new THREE.Color(0xdf9a5c), GRIS = new THREE.Color(0x8e9aa0);
 const niveau = { clinique: etat.clinique ? 1 : 0, quartier: etat.snel ? 1 : 0 };
 function eclairer(dt, t) {
   const k = 1 - Math.exp(-dt * 7);                 // short fade instead of a hard switch
@@ -395,19 +594,20 @@ function eclairer(dt, t) {
   const a = Math.PI * (etat.heure - 6) / 12, hauteur = Math.sin(a);
   const jour = THREE.MathUtils.smoothstep(hauteur, -0.18, 0.3), nuit = 1 - jour;
   const rasant = Math.max(0, 1 - Math.abs(hauteur) / 0.3) * 0.6;
-  scene.background.copy(NUIT).lerp(JOUR, jour).lerp(AUBE, rasant);
+  scene.background.copy(NUIT).lerp(etat.couvert ? GRIS : JOUR, jour).lerp(AUBE, etat.couvert ? 0 : rasant);
   scene.fog.color.copy(scene.background);
   if (hauteur > 0) soleil.position.set(Math.cos(a) * 45, hauteur * 45 + 4, 24); else soleil.position.set(-20, 35, 25);
   soleil.color.set(hauteur > 0 ? 0xfff1d6 : 0x8fb0d0);
-  soleil.intensity = hauteur > 0 ? 0.25 + 3 * THREE.MathUtils.smoothstep(hauteur, 0, 0.35) : 0.25;
+  soleil.intensity = hauteur > 0 ? 0.25 + 3 * THREE.MathUtils.smoothstep(hauteur, 0, 0.35) * (etat.couvert ? 0.25 : 1) : 0.25;
   ciel.intensity = 0.28 + 1.5 * jour;
   etoiles.material.opacity = nuit * 0.9;
 
   const n = niveau.clinique, v = niveau.quartier;
-  lampeClinique.emissiveIntensity = n * (0.6 + 1.6 * nuit);
+  const douce = etat.delestage ? 0.5 : 1;          // half the lights while saving energy
+  lampeClinique.emissiveIntensity = n * (0.6 + 1.6 * nuit) * douce;
   matEnseigne.emissiveIntensity = n * nuit * 0.8;
-  voyant.emissiveIntensity = n * 1.6; ecran.emissiveIntensity = n * 0.9;
-  lumieresClinique.forEach(l => l.intensity = n * (3 + 23 * nuit));
+  voyant.emissiveIntensity = n * 1.6; voyantOnd1.emissiveIntensity = pannes.onduleur ? 0 : n * 1.6; ecran.emissiveIntensity = n * 0.9 * (etat.delestage ? 0.25 : 1);
+  lumieresClinique.forEach(l => l.intensity = n * (3 + 23 * nuit) * douce);
   fenetreQuartier.emissiveIntensity = v * nuit * 1.5;
   lampeRue.emissiveIntensity = v * nuit * 3;
   lumieresRue.forEach(l => l.intensity = v * nuit * 70);
@@ -429,25 +629,162 @@ function afficher() {
   ecrire('nBat', plein && enCharge ? 'Pleine' : enCharge ? 'En charge' : etat.clinique ? 'En décharge' : 'Réserve protégée');
 
   ecrire('vCharge', nf.format(etat.clinique ? chargeW(h) : 0) + ' W');
-  ecrire('nCharge', `Production solaire : ${nf.format(sol)} W`);
+  ecrire('nCharge', etat.delestage ? 'Mode économie : circuits essentiels' : `Production solaire : ${nf.format(sol)} W`);
 
   if (!etat.clinique) { ecrire('vAuto', '0 h 00'); ecrire('nAuto', 'Réserve de batterie atteinte'); }
   else if (tirage <= 0) { ecrire('vAuto', 'Solaire suffisant'); ecrire('nAuto', 'Le soleil couvre la consommation'); }
   else { ecrire('vAuto', duree(Math.max(0, etat.wh - reserveWh) / tirage)); ecrire('nAuto', etat.snel ? 'En cas de coupure maintenant' : 'Au rythme actuel'); }
 
   ecrire('vNet', etat.clinique ? 'En ligne' : 'Hors ligne');
-  ecrire('nNet', etat.clinique ? 'Baie, Wi-Fi et caméras alimentés' : 'Équipements sans courant');
+  ecrire('nNet', etat.clinique ? (pannes.internet ? 'Secours : deuxième carte SIM' : 'Lien principal actif') : 'Équipements sans courant');
 
   const m = Math.floor(h * 60 + 1e-6);
   ecrire('oHeure', `${String(Math.floor(m / 60)).padStart(2, '0')} h ${String(m % 60).padStart(2, '0')}`);
   if (document.activeElement !== $('heure') || !glisse) $('heure').value = h;
   $('heure').setAttribute('aria-valuetext', $('oHeure').textContent);
   ecrire('etat', etat.snel ? 'SNEL en service.'
+    : etat.delestage && etat.clinique ? 'Mode économie : le froid des vaccins, le réseau et la moitié des lampes restent actifs.'
     : etat.clinique ? 'Coupure SNEL : le quartier est sans courant, la clinique reste alimentée.'
     : 'Réserve atteinte : la clinique est aussi sans courant.');
   $('snel').setAttribute('aria-pressed', String(!etat.snel));
   ecrire('snel', etat.snel ? 'Coupure SNEL' : 'Rétablir SNEL');
 }
+
+/* ============ 8b. LIVE LOG: every change of state becomes a note ============ */
+const pannes = { onduleur: null, internet: null };          // simulated hour when each fault started
+const horloge = () => { const m = Math.floor(etat.heure * 60 + 1e-6); return `J${etat.jour} ${String(Math.floor(m / 60)).padStart(2, '0')} h ${String(m % 60).padStart(2, '0')}`; };
+function noter(type, titre, note) {
+  const li = document.createElement('li'), t = document.createElement('time'), b = document.createElement('b'), s = document.createElement('span');
+  li.className = type; t.textContent = horloge(); b.textContent = titre; s.textContent = note;
+  li.append(t, b, s); $('journal').prepend(li);
+  while ($('journal').children.length > 60) $('journal').lastChild.remove();
+}
+let vu = { snel: etat.snel, clinique: etat.clinique, delestage: etat.delestage, couvert: etat.couvert }, debutCoupure = 0, debutArret = 0;
+noter('ok', 'Supervision active', `Batteries à ${Math.round(etat.wh / B.capaciteWh * 100)} %, deux onduleurs et deux liens internet prêts.`);
+if (!etat.snel) noter('alerte', 'SNEL absente', 'La clinique fonctionne sur solaire et batteries.');
+function surveiller() {
+  const pct = Math.round(etat.wh / B.capaciteWh * 100);
+  if (etat.snel !== vu.snel) {
+    if (!etat.snel) { debutCoupure = etat.ecoule; noter('alerte', 'Coupure SNEL', `Bascule sur batteries (${pct} %).` + (etat.clinique ? ' Pas d\'interruption pour la clinique.' : '')); }
+    else noter('ok', 'SNEL rétablie', `Durée de la coupure : ${duree(etat.ecoule - debutCoupure)}. Batteries en recharge.`);
+  }
+  if (etat.clinique !== vu.clinique) {
+    if (!etat.clinique) { debutArret = etat.ecoule; noter('panne', 'Clinique arrêtée', 'Cause : réserve atteinte. Action : le bureau alerte le référent et vérifie le froid des vaccins.'); }
+    else noter('ok', 'Clinique de nouveau alimentée', `Durée de l'arrêt : ${duree(etat.ecoule - debutArret)}. À revoir : consommation et taille des batteries.`);
+  }
+  if (etat.delestage !== vu.delestage && etat.clinique)
+    noter(etat.delestage ? 'alerte' : 'ok', etat.delestage ? 'Mode économie activé' : 'Mode économie terminé',
+      etat.delestage ? `Batteries à ${pct} %. Ordinateurs et moitié des lampes coupés, circuits essentiels gardés.` : 'Tous les circuits sont rétablis.');
+  if (etat.couvert !== vu.couvert) noter(etat.couvert ? 'alerte' : 'ok', etat.couvert ? 'Temps couvert' : 'Retour au temps moyen',
+    etat.couvert ? 'Production solaire réduite d\'environ 65 %.' : 'La production solaire remonte.');
+  vu = { snel: etat.snel, clinique: etat.clinique, delestage: etat.delestage, couvert: etat.couvert };
+}
+// Simulated response to a fault: [minutes after the start, type, title, note]
+const REPONSES = {
+  onduleur: [[0, 'panne', 'Onduleur 1 en panne', "L'onduleur 2 reprend la charge. Pas d'interruption."], [5, 'alerte', 'Alerte reçue', 'Ticket ouvert, priorité haute : le site n\'a plus de secours.'],
+    [20, 'alerte', 'Diagnostic à distance', 'Ventilateur bloqué. Le technicien part avec l\'appareil de rechange.'], [360, 'ok', 'Onduleur 1 remplacé', 'Durée de la panne : 6 h 00. Interruption pour la clinique : aucune. Prévention : filtres ajoutés au contrôle mensuel.']],
+  internet: [[0, 'panne', 'Lien internet principal perdu', 'Recherche d\'un autre lien.'], [1, 'alerte', 'Deuxième SIM active', 'Interruption : environ 1 minute.'],
+    [15, 'alerte', 'Opérateur contacté', 'Panne confirmée sur une antenne proche.'], [90, 'ok', 'Lien principal rétabli', 'Durée de la panne : 1 h 30. Prévention : test de la deuxième SIM à chaque visite.']]
+};
+const boutonPanne = { onduleur: 'pOnd', internet: 'pNet' };
+function suivrePannes() {
+  for (const k in pannes) { const p = pannes[k]; if (!p) continue;
+    const min = (etat.ecoule - p.debut) * 60;
+    while (p.pas < REPONSES[k].length && min >= REPONSES[k][p.pas][0]) noter(...REPONSES[k][p.pas++].slice(1));
+    if (p.pas === REPONSES[k].length) { pannes[k] = null; $(boutonPanne[k]).disabled = false; $(boutonPanne[k]).style.opacity = 1; }
+  }
+}
+for (const k in boutonPanne) $(boutonPanne[k]).addEventListener('click', e => { if (pannes[k]) return;
+  pannes[k] = { debut: etat.ecoule, pas: 0 }; e.target.disabled = true; e.target.style.opacity = .5; suivrePannes(); });
+const nf1 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const taux = (a, b) => nf1.format(b ? Math.floor(a / b * 1000 + 1e-6) / 10 : 100) + ' %';
+function compter() {
+  ecrire('dClin', taux(etat.hClinique, etat.ecoule)); ecrire('dSnel', taux(etat.hSnel, etat.ecoule));
+  ecrire('dTemps', `Mesuré sur ${duree(etat.ecoule)} de temps simulé.`);
+}
+
+/* ============ 8c. THREE YEARS, SAME EQUIPMENT, TWO WAYS TO RUN IT ============ */
+function simulerTroisAns(mode, coupureH) {       // mode: 'snel' (no solar), 'sans' or 'avec'
+  const pas = 1 / 6, E = EFFETS[mode], mois = new Array(36).fill(0);
+  let alea2 = 11, wh = B.capaciteWh * 0.8, marche = true, eco = false, arret = 0, reseau = 0, bons = 0;
+  const hasard = () => (alea2 = (alea2 * 16807) % 2147483647) / 2147483647;
+  const dans = (t, liste) => liste.some(([a, b]) => t >= a && t < b);
+  const fen = cle => mode === 'snel' ? [] : INCIDENTS.filter(i => i[mode][cle]).map(i => [i.jour * 24 + i.h, i.jour * 24 + i.h + i[mode][cle]]);
+  const fEnergie = fen('energie'), fReseau = fen('reseau');
+  if (mode === 'avec') for (const j of E.entretienJours) fEnergie.push([j * 24 + 7, j * 24 + 7 + E.entretienH]);
+  for (let j = 0; j < 1095; j++) {
+    const x = hasard(), meteo = x < 0.55 ? 1.25 : x < 0.85 ? 0.85 : CONFIG.solaire.couvert;   // averages 1 over the year
+    const salete = mode === 'sans' ? Math.min(E.saleteMax, E.saleteParJour * j) : mode === 'avec' ? E.saleteMax * (j % 30) / 30 : 0;
+    let cap = B.capaciteWh;
+    if (mode === 'sans') { if (j >= E.batterie1Perdue) cap = B.moduleWh; if (j >= E.batterie2Faible) cap = B.moduleWh * E.batterie2Reste; }
+    const mort = mode === 'snel' || (mode === 'sans' && j >= E.onduleursPerdus);
+    const debut = Math.floor(j / 7) % 2 ? 18 : 6, panneSnel = PANNES_SNEL.some(([a, n]) => j >= a && j < a + n);
+    let arretJour = 0;
+    for (let k = 0; k < 144; k++) {
+      const h = k * pas, t = j * 24 + h, snel = !panneSnel && ((h - debut + 24) % 24) >= coupureH;
+      const sol = solaireW(h, meteo * (1 - salete)), reserve = cap * B.reserve / 100;
+      if (snel) wh += (sol + CONFIG.reseauSNEL.chargeurW) * pas;
+      else if (marche) wh -= (chargeW(h, eco) / CONFIG.onduleur.rendement - sol) * pas;
+      else wh += sol * pas;
+      wh = Math.min(cap, Math.max(0, wh));
+      if (snel) marche = true; else if (wh <= reserve) marche = false; else if (wh >= reserve + cap * 0.05) marche = true;
+      if (snel || wh >= cap * B.delestageHaut / 100) eco = false; else if (wh <= cap * B.delestageBas / 100) eco = true;
+      const courant = (mort ? snel : marche) && !dans(t, fEnergie);
+      if (!courant) { arretJour += pas; mois[Math.min(35, Math.floor(j / 30.42))] += pas; }
+      if (!courant || dans(t, fReseau)) reseau += pas;
+    }
+    arret += arretJour; if (arretJour <= 2 + 1e-6) bons++;
+  }
+  const total = 1095 * 24;
+  return { mois, arret, dispo: 1 - arret / total, dispoReseau: 1 - reseau / total, bons: bons / 1095 };
+}
+function dessinerTroisAns(coupureH) {
+  const lignes = [['snel', 'SNEL seule', '#8b8072'], ['sans', 'Solaire installé, sans suivi', '#A8521F'], ['avec', 'Solaire avec suivi 12 Tech', '#17675C']]
+    .map(([m, nomL, c]) => ({ nomL, c, r: simulerTroisAns(m, coupureH) }));
+  const max = Math.max(...lignes.flatMap(l => l.r.mois));
+  $('suivi').innerHTML = lignes.map(({ nomL, c, r }) => `<div class="rang"><div><h3>${nomL}</h3><span class="gros" style="color:${c === '#8b8072' ? '#5A5048' : c}">${taux(r.dispo, 1)}</span>du temps avec courant<br><span class="petit">${nf.format(r.arret / 3)} h sans courant par an<br>${taux(r.bons, 1)} des jours avec 22 h de courant ou plus<br>Internet disponible : ${taux(r.dispoReseau, 1)}</span></div>
+    <div class="mois" style="--c:${c}" role="img" aria-label="${nomL} : heures sans courant par mois, maximum ${nf.format(Math.max(...r.mois))} heures">${r.mois.map((v, i) => `<i style="height:${v / max * 100}%" title="Mois ${i + 1} : ${nf1.format(v)} h sans courant"></i>`).join('')}</div>
+    <div class="axe"><span>Année 1</span><span>Année 2</span><span>Année 3</span></div></div>`).join('');
+}
+const boutonsCoupure = document.querySelectorAll('[data-coup]');
+boutonsCoupure.forEach(b => b.addEventListener('click', () => {
+  boutonsCoupure.forEach(o => o.setAttribute('aria-pressed', String(o === b))); dessinerTroisAns(+b.dataset.coup); }));
+dessinerTroisAns(12);
+
+const texteDuree = i => { const p = []; const f = h => h < 1 ? `${Math.round(h * 60)} min` : h >= 48 ? `${Math.round(h / 24)} jours` : `${duree(h)}`;
+  if (i.energie) p.push(`${f(i.energie)} sans courant`); if (i.reseau && i.reseau !== i.energie) p.push(`${f(i.reseau)} sans internet`);
+  return p.join(', '); };
+$('incidents').innerHTML = INCIDENTS.map(i => `<article class="inc"><div><h3>${i.titre}</h3><p class="petit">Mois ${Math.floor(i.jour / 30.42) + 1}. ${i.cause}</p></div>
+  <p class="ko"><strong>Sans suivi : ${texteDuree(i.sans) || i.sans.effet || 'panne invisible'}</strong>${i.sans.note}</p>
+  <p class="ok"><strong>Avec 12 Tech : ${texteDuree(i.avec) || 'aucune coupure'}</strong>${i.avec.note}</p></article>`).join('');
+
+/* ============ 8d. EQUIPMENT TOUR: moves the camera ============ */
+const COUCHES = [   // title, text, camera target, camera position
+  ['Panneaux solaires', 'Cinq panneaux, 2 kWc. Nettoyés chaque mois : la poussière coûte de l\'énergie sans déclencher d\'alarme.', [0, 4, -2], [-3, 9, 6]],
+  ['Deux batteries', '10,2 kWh au total. Si l\'une s\'arrête, l\'autre continue. Température suivie en permanence.', [-4.8, 1.2, -3], [-4.2, 2.2, 3.4]],
+  ['Deux onduleurs', 'Ils se partagent la charge. Un seul suffit pour les circuits essentiels.', [-4, 2, -3.2], [-3.4, 2.5, 2.6]],
+  ['Protections électriques', 'Parafoudre, protection de tension, disjoncteurs séparés et mise à la terre.', [-5.3, 2, -3.2], [-4.4, 2.4, 1.8]],
+  ['Circuits essentiels', 'Sous 45 % de batterie, le confort s\'éteint. Le froid des vaccins, le réseau et les lampes utiles restent.', [4.2, 1.3, -2.8], [3.6, 2.4, 4]],
+  ['Internet doublé', 'Lien principal et deuxième SIM d\'un autre opérateur. Le relais se fait tout seul.', [-4.5, 4.4, -2.6], [-7, 6, 6]],
+  ['Supervision', 'Une passerelle avec sa propre petite batterie envoie les mesures, même si le site s\'arrête.', [-2.6, 1.9, -3.2], [-2.2, 2.3, 2]],
+  ['Pièces sur place', 'Fusibles, disjoncteur, câbles et cartouche de parafoudre dans une armoire fermée à clé.', [-5.5, 1, -0.9], [-0.9, 2.4, 3.2]],
+  ['Cybersécurité', 'Accès par comptes personnels, réseau des patients séparé, sauvegardes testées, mises à jour suivies.', [-1.95, 1.3, -2.9], [-1.6, 2, 2.4]]
+];
+let trajet = null;
+function deplacerCamera(dt) {
+  if (!trajet) return;
+  const k = calme ? 1 : 1 - Math.exp(-dt * 3.5);
+  orbite.target.lerp(trajet.cible, k); camera.position.lerp(trajet.pos, k);
+  if (camera.position.distanceTo(trajet.pos) < 0.03) trajet = null;
+}
+rendu.domElement.addEventListener('pointerdown', () => trajet = null);
+$('couches').innerHTML = COUCHES.map(([t, x], i) => `<div><h3>${t}</h3><p>${x}</p><button type="button" data-vue="${i}" aria-label="Montrer : ${t}">Montrer</button></div>`).join('');
+$('couches').addEventListener('click', e => { const b = e.target.closest('[data-vue]'); if (!b) return;
+  const [, , c, p] = COUCHES[+b.dataset.vue]; trajet = { cible: new THREE.Vector3(...c), pos: new THREE.Vector3(...p) };
+  hote.scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'start' }); });
+
+// French spacing: keep ":", "?", "%" and quotes on the same line as their word
+document.querySelectorAll('.bande').forEach(z => { const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, x = n.data.replace(/ ([:;?!%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); if (x !== n.data) n.data = x; } });
 
 /* ============ 9. CONTROLS ============ */
 let glisse = false;
@@ -456,6 +793,7 @@ addEventListener('pointerup', () => glisse = false);
 addEventListener('pointercancel', () => glisse = false);
 $('heure').addEventListener('input', e => { etat.heure = +e.target.value; verifierReserve(); afficher(); });
 $('snel').addEventListener('click', () => { etat.snel = !etat.snel; verifierReserve(); afficher(); });
+$('couvert').addEventListener('click', e => { etat.couvert = !etat.couvert; e.target.setAttribute('aria-pressed', String(etat.couvert)); e.target.textContent = etat.couvert ? 'Temps moyen' : 'Temps couvert'; afficher(); });
 const texteBoutonPause = () => ecrire('pause', etat.pause ? 'Reprendre' : 'Pause');
 $('pause').addEventListener('click', () => { etat.pause = !etat.pause; texteBoutonPause(); });
 $('vitesse').addEventListener('click', e => { etat.rapide = !etat.rapide; e.target.setAttribute('aria-pressed', String(etat.rapide)); e.target.textContent = etat.rapide ? 'Vitesse normale' : 'Accélérer ×10'; });
@@ -479,16 +817,21 @@ dimensionner(); texteBoutonPause();
 $('attente').remove();
 
 /* ============ 10. MAIN LOOP ============ */
-let avant = performance.now(), dernierAffichage = 0;
+let avant = performance.now(), dernierAffichage = 0, visible = true;
+new IntersectionObserver(e => visible = e[0].isIntersecting).observe(hote);   // no 3D work while reading below
 rendu.setAnimationLoop(maintenant => {
   const dt = Math.min(0.1, Math.max(0, (maintenant - avant) / 1000)); avant = maintenant;
   if (!etat.pause && !glisse) avancer(dt * CONFIG.minutesParSeconde * (etat.rapide ? 10 : 1) / 60);
+  suivrePannes(); surveiller();
+  if (maintenant - dernierAffichage > 150) { afficher(); compter(); dernierAffichage = maintenant; }
+  if (!visible) return;
   eclairer(dt, maintenant / 1000);
-  if (maintenant - dernierAffichage > 150) { afficher(); dernierAffichage = maintenant; }
-  orbite.update();
+  deplacerCamera(dt); orbite.update();
+  hote.classList.toggle('pres', camera.position.distanceTo(orbite.target) < 11);
   rendu.render(scene, camera); renduNoms.render(scene, camera);
 });
-afficher();
+afficher(); compter();
+window.__demo = { etat, camera, orbite, simulerTroisAns, avancer, surveiller, suivrePannes, afficher, compter };   // handy in the browser console
 </script>
 </body>
 </html>
