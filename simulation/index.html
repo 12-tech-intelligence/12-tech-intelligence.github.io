@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulation – projet pilote | 12 Tech Intelligence</title>
+<meta name="description" content="Simulation 3D d'un centre de santé à Kinshasa : solaire, batterie et réseau pendant une coupure SNEL. Projet pilote, valeurs en partie estimées.">
+<link rel="canonical" href="https://12-tech-intelligence.github.io/simulation/">
+<link rel="icon" href="../assets/logo.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="12 Tech Intelligence">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://12-tech-intelligence.github.io/simulation/">
+<meta property="og:title" content="Coupure SNEL : la clinique reste allumée.">
+<meta property="og:description" content="Simulation 3D d'un centre de santé à Kinshasa. Projet pilote, valeurs en partie estimées.">
+<meta property="og:image" content="https://12-tech-intelligence.github.io/assets/simulation.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<script>
+/* ============================================================
+   CONFIG: change the clinic's energy values here, nowhere else.
+   [source] = published figure   [estimate] = check on site
+   ============================================================ */
+const CONFIG = {
+  batterie: {
+    capaciteWh: 5120,        // [estimate] one common 48 V / 100 Ah lithium battery
+    niveauDepart: 85,        // % when the page opens
+    reserve: 20              // % kept back to protect the battery
+  },
+  solaire: {
+    creteW: 2000,            // [estimate] panel power, sized to cover a day's use
+    kWhParKWcParJour: 3.69   // [source] PVGIS yearly average for Kinshasa, 14% losses
+  },
+  onduleur: { rendement: 0.92 },     // [estimate] 8% lost in conversion
+  reseauSNEL: { chargeurW: 500 },    // [estimate] battery charging power from the grid
+  charges: {                         // watts, average
+    refrigerateur: 24,       // [source] WHO sheet, Vestfrost VLS 204A: 0.57 kWh/24 h at 43 °C
+    baieReseau: 60,          // [estimate] router, switch, recorder, data logger
+    wifi: 12,                // [estimate]
+    cameras: 24,             // [estimate] 4 cameras x 6 W
+    eclairageNuit: 100,      // [estimate] LED, inside and outside
+    eclairageJour: 30,       // [estimate]
+    ordinateurs: 90,         // [estimate] 2 computers, opening hours only
+    ouverture: 7.5, fermeture: 17
+  },
+  heureDepart: 18.75,        // 18:45, just after sunset
+  minutesParSeconde: 2       // simulated minutes per real second
+};
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Sora:wght@700&display=swap">
+<style>
+:root{--ink:#0E1B26;--ink2:#172836;--sand:#F5F0E8;--dim:#B4BCC2;--copper:#A8521F;--solar:#E9A23B;--line:#2C3E4C}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;height:100dvh;background:var(--ink);color:var(--sand);font:16px/1.4 "IBM Plex Sans","Segoe UI",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding:12px 20px}
+h1{font:700 1.05rem Sora,"Segoe UI",sans-serif;margin:0}
+h1 a{color:inherit}
+.pilote{font-weight:600;color:var(--ink);background:var(--solar);padding:4px 12px;border-radius:4px}
+#scene{position:relative;overflow:hidden;min-height:0;touch-action:none}
+#scene canvas{display:block}
+#attente{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;margin:0}
+.lbl{color:var(--ink);background:var(--sand);font-size:14px;font-weight:600;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.lbl::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:12px;background:var(--sand)}
+.sans-noms .lbl{visibility:hidden}
+.mesures{display:grid;grid-template-columns:repeat(4,1fr);margin:0;border-top:1px solid var(--line)}
+.mesures>div{padding:12px 20px;border-left:1px solid var(--line);min-width:0}
+.mesures>div:first-child{border-left:0}
+dt{color:var(--dim);font-size:.95rem}
+dd{margin:0}
+.val{font:700 1.7rem/1.25 Sora,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{color:var(--dim);font-size:.9rem}
+.jauge{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0}
+.jauge i{display:block;height:100%;background:var(--solar)}
+.commandes{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 20px;background:var(--ink2)}
+.heure{flex:1 1 260px;display:flex;align-items:center;gap:12px}
+.heure output{font:700 1.15rem Sora,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;min-width:4.4em}
+input[type=range]{flex:1;min-width:0;height:32px;accent-color:var(--solar)}
+button{font:600 1rem "IBM Plex Sans","Segoe UI",sans-serif;color:var(--sand);background:transparent;border:1px solid #61717D;border-radius:6px;padding:10px 16px;cursor:pointer}
+button:hover{border-color:var(--sand)}
+#snel{background:var(--copper);border-color:var(--copper);color:#fff;min-width:11.5em}
+#snel[aria-pressed=true]{background:var(--sand);border-color:var(--sand);color:var(--ink)}
+:focus-visible{outline:3px solid var(--solar);outline-offset:2px}
+#etat{position:absolute;left:20px;bottom:14px;margin:0;background:var(--ink);padding:6px 12px;border-radius:4px;max-width:calc(100% - 40px)}
+@media(max-width:760px){
+ header{padding:10px 14px}
+ .mesures{grid-template-columns:1fr 1fr}
+ .mesures>div{padding:8px 14px}
+ .mesures>div:nth-child(3){border-left:0}
+ .mesures>div:nth-child(n+3){border-top:1px solid var(--line)}
+ .val{font-size:1.3rem}
+ .commandes{padding:10px 14px;gap:8px}
+ .heure{flex-basis:100%}
+ button{padding:9px 12px}
+ .lbl{font-size:12px;padding:1px 5px}
+ #etat{left:14px;bottom:10px;font-size:.9rem}
+}
+</style>
+
+<!-- Three.js from a CDN, fixed version, no install -->
+<script type="importmap">
+{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<header>
+  <h1><a href="../">12 Tech Intelligence</a> : centre de santé, Kinshasa</h1>
+  <span class="pilote">Simulation – projet pilote</span>
+</header>
+
+<main id="scene" aria-label="Vue 3D d'un centre de santé équipé en solaire">
+  <p id="attente">Chargement de la scène…</p>
+  <p id="etat" role="status"></p>
+</main>
+
+<dl class="mesures">
+  <div><dt>Batterie</dt><dd><div class="val" id="vBat"></div><div class="jauge"><i id="jauge"></i></div><div class="note" id="nBat"></div></dd></div>
+  <div><dt>Consommation</dt><dd><div class="val" id="vCharge"></div><div class="note" id="nCharge"></div></dd></div>
+  <div><dt>Autonomie restante</dt><dd><div class="val" id="vAuto"></div><div class="note" id="nAuto"></div></dd></div>
+  <div><dt>Réseau informatique</dt><dd><div class="val" id="vNet"></div><div class="note" id="nNet"></div></dd></div>
+</dl>
+
+<div class="commandes">
+  <button id="snel" type="button" aria-pressed="false">Coupure SNEL</button>
+  <div class="heure">
+    <label for="heure">Jour / nuit</label>
+    <input id="heure" type="range" min="0" max="23.98" step="0.01">
+    <output id="oHeure" for="heure"></output>
+  </div>
+  <button id="pause" type="button">Pause</button>
+  <button id="vitesse" type="button" aria-pressed="false">Accélérer ×10</button>
+  <button id="noms" type="button" aria-pressed="true">Masquer les noms</button>
+</div>
+
+<script>
+/* Shown if the CDN can't be reached */
+setTimeout(() => { const a = document.getElementById('attente');
+  if (a) a.textContent = "La scène 3D n'a pas pu se charger. Vérifiez la connexion internet, puis rechargez la page."; }, 15000);
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const $ = id => document.getElementById(id);
+
+/* ============ 1. ENERGY MODEL (no 3D in here) ============ */
+const B = CONFIG.batterie, C = CONFIG.charges;
+const reserveWh = B.capaciteWh * B.reserve / 100;
+
+// Optional start values in the address, e.g. index.html#h=21&coupure=1&bat=40
+const q = new URLSearchParams(location.hash.slice(1));
+const nombre = (cle, defaut) => q.has(cle) && isFinite(+q.get(cle)) ? +q.get(cle) : defaut;
+
+const etat = {
+  heure: THREE.MathUtils.euclideanModulo(nombre('h', CONFIG.heureDepart), 24),
+  wh: B.capaciteWh * THREE.MathUtils.clamp(nombre('bat', B.niveauDepart), 0, 100) / 100,
+  snel: q.get('coupure') !== '1',
+  clinique: true,
+  pause: q.get('pause') === '1',
+  rapide: false
+};
+
+// Sun from 6:00 to 18:00. The curve is scaled so a full day adds up to the PVGIS average.
+function solaireW(h) {
+  if (h <= 6 || h >= 18) return 0;
+  const pointe = CONFIG.solaire.creteW * CONFIG.solaire.kWhParKWcParJour * Math.PI / 24;
+  return pointe * Math.sin(Math.PI * (h - 6) / 12);
+}
+const estNuit = h => h < 6.25 || h > 17.75;
+const estOuvert = h => h >= C.ouverture && h < C.fermeture;
+function chargeW(h) {
+  return C.refrigerateur + C.baieReseau + C.wifi + C.cameras
+    + (estNuit(h) ? C.eclairageNuit : C.eclairageJour)
+    + (estOuvert(h) ? C.ordinateurs : 0);
+}
+// What the battery must supply once the sun has done its part
+const tirageW = h => chargeW(h) / CONFIG.onduleur.rendement - solaireW(h);
+
+function avancer(dtH) {
+  const h = etat.heure;
+  if (etat.snel) etat.wh += (solaireW(h) + CONFIG.reseauSNEL.chargeurW) * dtH;
+  else if (etat.clinique) etat.wh -= tirageW(h) * dtH;
+  else etat.wh += solaireW(h) * dtH;
+  etat.wh = THREE.MathUtils.clamp(etat.wh, 0, B.capaciteWh);
+  verifierReserve();
+  etat.heure = (h + dtH) % 24;
+}
+// At the reserve the clinic stops. It restarts with SNEL, or 5 points above the reserve.
+function verifierReserve() {
+  if (etat.snel) etat.clinique = true;
+  else if (etat.wh <= reserveWh && tirageW(etat.heure) > 0) etat.clinique = false;
+  else if (etat.wh >= reserveWh + B.capaciteWh * 0.05) etat.clinique = true;
+}
+verifierReserve();
+
+/* ============ 2. SCENE, CAMERA, LIGHT ============ */
+const hote = $('scene');
+const rendu = new THREE.WebGLRenderer({ antialias: true });
+rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
+rendu.shadowMap.enabled = true;
+rendu.toneMapping = THREE.ACESFilmicToneMapping;
+hote.prepend(rendu.domElement);
+const renduNoms = new CSS2DRenderer();
+Object.assign(renduNoms.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
+rendu.domElement.after(renduNoms.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color();
+scene.fog = new THREE.Fog(0, 38, 95);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 220);
+const orbite = new OrbitControls(camera, rendu.domElement);
+orbite.enableDamping = true;
+orbite.maxPolarAngle = 1.5; orbite.minDistance = 8; orbite.maxDistance = 45;
+
+const soleil = new THREE.DirectionalLight(0xfff1d6, 3);
+soleil.castShadow = true;
+soleil.shadow.mapSize.set(2048, 2048);
+Object.assign(soleil.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 120 });
+soleil.shadow.bias = -0.0006; soleil.shadow.normalBias = 0.04;
+const ciel = new THREE.HemisphereLight(0xcfe3ec, 0x8a6b4e, 1);
+scene.add(soleil, ciel);
+
+/* ============ 3. BUILDING BLOCKS ============ */
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
+function boite(w, h, d, m, x, y, z, parent = scene) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  b.position.set(x, y, z); b.castShadow = b.receiveShadow = true;
+  parent.add(b); return b;
+}
+function cylindre(r1, r2, h, m, x, y, z, parent = scene) {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 14), m);
+  c.position.set(x, y, z); c.castShadow = true; parent.add(c); return c;
+}
+function nom(texte, x, y, z) {
+  const d = document.createElement('div'); d.className = 'lbl'; d.textContent = texte;
+  const o = new CSS2DObject(d); o.position.set(x, y, z); o.center.set(0.5, 1.45); scene.add(o);
+}
+let graine = 7;                                   // fixed seed: same neighbourhood every time
+const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+
+// Materials that switch with the power
+const lampeClinique = mat(0xffffff, { emissive: 0xffe2b0 });
+const voyant = mat(0x17675c, { emissive: 0x2fd0a8 });
+const ecran = mat(0x101820, { emissive: 0x8fc4d8 });
+const fenetreQuartier = mat(0x27323a, { emissive: 0xffb75e });
+const lampeRue = mat(0xdddddd, { emissive: 0xffd9a0 });
+
+/* ============ 4. GROUND, STREET, NEIGHBOURHOOD ============ */
+const sol = new THREE.Mesh(new THREE.CircleGeometry(110, 48), mat(0xa9805a));
+sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+boite(120, 0.04, 5, mat(0x5b5752), 0, 0.02, 11);
+
+const murs = [0xd9c3a0, 0xc9a27c, 0xb7c1b4, 0xd8b7a0, 0xc7b8a6].map(c => mat(c));
+const toles = [0x8a8f92, 0x7a4a34, 0x9a9c98].map(c => mat(c, { metalness: 0.3, roughness: 0.6 }));
+function maison(x, z, versAvant) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  const w = 4 + alea() * 1.8, d = 3.6 + alea(), h = 2.5 + alea() * 0.7, s = versAvant ? 1 : -1;
+  boite(w, h, d, murs[Math.floor(alea() * murs.length)], 0, h / 2, 0, g);
+  const t = boite(w + 0.7, 0.12, d + 0.8, toles[Math.floor(alea() * toles.length)], 0, h + 0.2, 0, g);
+  t.rotation.x = 0.1 * s;
+  boite(0.85, 1.8, 0.08, mat(0x5a3b28), 0, 0.9, s * (d / 2 + 0.02), g);
+  for (const k of [-1, 1]) boite(0.85, 0.75, 0.08, fenetreQuartier, k * w * 0.32, 1.45, s * (d / 2 + 0.02), g);
+}
+for (const x of [-31, -24, -17, -10.5, 10.5, 17, 24, 31]) maison(x, -1 + alea() * 2, true);
+for (let x = -33; x <= 33; x += 7.3) maison(x, -10 - alea() * 2, true);
+for (let x = -30; x <= 30; x += 8.4) maison(x, -19 - alea() * 3, true);
+
+const tronc = mat(0x6b4a32), feuille = mat(0x3f6b3a);
+for (const [x, z, s] of [[-15.5, -5.6, 1.1], [15.5, -5.4, 1.2], [-21, 5, 1], [21, 4.6, 1.2], [-13.5, -14, 1.5], [14, -15, 1.4], [0, -13.5, 1.6]]) {
+  cylindre(0.14 * s, 0.22 * s, 2.6 * s, tronc, x, 1.3 * s, z);
+  for (const [a, b, c, r] of [[0, 3.1, 0, 1.3], [0.8, 2.7, 0.3, 0.9], [-0.8, 2.8, -0.2, 1]]) {
+    const f = new THREE.Mesh(new THREE.IcosahedronGeometry(r * s, 1), feuille);
+    f.position.set(x + a * s, b * s, z + c * s); f.castShadow = true; scene.add(f);
+  }
+}
+// SNEL poles, wires and street lamps
+const lumieresRue = [], poteau = mat(0x55504a);
+const xs = [-24, -8.4, 8.4, 24], zp = -5.4;
+for (const x of xs) {
+  cylindre(0.08, 0.12, 6, poteau, x, 3, zp);
+  boite(1.5, 0.1, 0.1, poteau, x, 5.7, zp);
+  boite(0.08, 0.08, 1.4, poteau, x, 5.1, zp + 0.7);
+  boite(0.3, 0.12, 0.5, lampeRue, x, 5.02, zp + 1.4);
+  const l = new THREE.PointLight(0xffcf94, 0, 18); l.position.set(x, 4.7, zp + 1.6); scene.add(l); lumieresRue.push(l);
+}
+const cable = new THREE.LineBasicMaterial({ color: 0x23211f });
+for (let i = 0; i < xs.length - 1; i++) for (const dz of [-0.6, 0.6]) {
+  const p = [];
+  for (let k = 0; k <= 16; k++) { const t = k / 16;
+    p.push(new THREE.Vector3(xs[i] + (xs[i + 1] - xs[i]) * t + dz, 5.75 - Math.sin(Math.PI * t) * 0.4, zp)); }
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), cable));
+}
+
+/* ============ 5. CLINIC (front left open to see inside) ============ */
+const mur = mat(0xf0e7d8), bas = mat(0xa8521f), carrelage = mat(0xcfc4b2), gris = mat(0x8d9499, { metalness: 0.4, roughness: 0.5 });
+const blanc = mat(0xf4f5f3, { roughness: 0.5 }), sombre = mat(0x1c252c, { roughness: 0.5 }), bois = mat(0x9a6b42);
+boite(12.6, 0.24, 7.6, carrelage, 0, 0.12, 0);
+boite(12.4, 3.3, 0.2, mur, 0, 1.85, -3.5);
+for (const x of [-6.1, 6.1]) { boite(0.2, 3.3, 7, mur, x, 1.85, 0); boite(0.24, 0.8, 7.02, bas, x, 0.6, 0); }
+boite(0.15, 2.7, 4.2, mur, -0.6, 1.59, -1.4);
+
+const toit = new THREE.Group(); toit.position.set(0, 3.95, -2.1); toit.rotation.x = 0.17; scene.add(toit);
+boite(13, 0.14, 3.9, toles[0], 0, 0, 0, toit);
+const cellule = mat(0x16283f, { metalness: 0.5, roughness: 0.25 }), cadre = mat(0xc4c9cc, { metalness: 0.6, roughness: 0.4 });
+for (let i = 0; i < 5; i++) {
+  const x = -4.8 + i * 2.4;
+  boite(2.2, 0.08, 3.1, cadre, x, 0.2, 0, toit);
+  for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++)
+    boite(0.66, 0.03, 0.7, cellule, x - 0.7 + a * 0.7, 0.25, -1.12 + b * 0.745, toit);
+}
+// Sign
+const toile = document.createElement('canvas'); toile.width = 1024; toile.height = 112;
+const ctx = toile.getContext('2d');
+function peindreEnseigne() {
+  ctx.fillStyle = '#17675C'; ctx.fillRect(0, 0, 1024, 112);
+  ctx.fillStyle = '#F5F0E8'; ctx.font = '700 66px Sora, "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('CENTRE DE SANTÉ', 512, 60);
+}
+peindreEnseigne();
+const texEnseigne = new THREE.CanvasTexture(toile); texEnseigne.colorSpace = THREE.SRGBColorSpace;
+const matEnseigne = new THREE.MeshStandardMaterial({ map: texEnseigne, emissiveMap: texEnseigne, emissive: 0xffffff });
+boite(5.4, 0.59, 0.08, matEnseigne, 3.2, 3.42, -0.12);
+document.fonts?.load('700 66px Sora').then(() => { peindreEnseigne(); texEnseigne.needsUpdate = true; });
+
+// Technical room, left
+boite(0.95, 1.15, 0.55, blanc, -5.3, 0.82, -3); boite(0.6, 0.08, 0.02, voyant, -5.3, 1.15, -2.71);
+boite(0.85, 0.75, 0.3, bas, -3.95, 1.75, -3.25); boite(0.4, 0.2, 0.02, ecran, -3.95, 1.85, -3.09);
+boite(0.05, 1.3, 0.05, sombre, -3.95, 2.75, -3.35); boite(0.9, 0.05, 0.05, sombre, -4.75, 1.45, -3.35);
+boite(0.8, 1.9, 0.8, sombre, -1.95, 1.19, -2.95);
+for (let i = 0; i < 6; i++) { boite(0.66, 0.16, 0.02, gris, -1.95, 0.55 + i * 0.27, -2.54); boite(0.16, 0.05, 0.02, voyant, -1.77, 0.55 + i * 0.27, -2.52); }
+// Consultation room, right
+boite(0.95, 0.12, 2.1, blanc, 1.0, 0.95, -2.2); boite(0.85, 0.6, 2, gris, 1.0, 0.55, -2.2); boite(0.7, 0.12, 0.4, mat(0xbfd3d0), 1.0, 1.07, -2.95);
+boite(1.7, 0.07, 0.8, bois, 2.95, 0.98, -2.7); for (const x of [2.2, 3.7]) boite(0.07, 0.72, 0.7, bois, x, 0.6, -2.7);
+for (const x of [2.55, 3.4]) { boite(0.62, 0.4, 0.04, ecran, x, 1.32, -2.85); boite(0.08, 0.14, 0.08, sombre, x, 1.07, -2.87); }
+boite(1.05, 1.05, 0.8, blanc, 5, 0.77, -2.9); boite(1.09, 0.1, 0.84, gris, 5, 1.34, -2.9); boite(0.3, 0.12, 0.02, voyant, 5.2, 1.08, -2.49);
+for (const x of [2.2, 3, 3.8]) { boite(0.5, 0.06, 0.5, bas, x, 0.7, 1.7); boite(0.5, 0.5, 0.06, bas, x, 1, 1.95); boite(0.4, 0.42, 0.06, sombre, x, 0.45, 1.7); }
+// Ceiling lights
+const lumieresClinique = [];
+for (const x of [-3.7, 1.2, 4.3]) {
+  boite(1.3, 0.06, 0.2, lampeClinique, x, 3.05, -1.4);
+  const l = new THREE.PointLight(0xffe0b0, 0, 13); l.position.set(x, 2.75, -0.9); scene.add(l); lumieresClinique.push(l);
+}
+// Outside lamp above the entrance
+boite(0.4, 0.12, 0.2, lampeClinique, 6.1, 3.45, 3.45);
+const lampeEntree = new THREE.PointLight(0xffe0b0, 0, 12); lampeEntree.position.set(5.4, 3.2, 4.2); scene.add(lampeEntree); lumieresClinique.push(lampeEntree);
+// Wi-Fi access point with waves
+cylindre(0.03, 0.03, 0.7, poteau, -0.9, 3.8, -0.2); cylindre(0.24, 0.24, 0.08, blanc, -0.9, 4.15, -0.2);
+const ondes = [0, 1, 2].map(() => {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.02, 6, 48), new THREE.MeshBasicMaterial({ color: 0x5fd6bb, transparent: true }));
+  m.rotation.x = Math.PI / 2; m.position.set(-0.9, 4.2, -0.2); scene.add(m); return m;
+});
+// 4 cameras: two outside at the front, two inside at the back
+for (const [x, y, z, r] of [[-6.1, 3.62, 3.3, 0.5], [6.1, 3.62, 2.9, -0.5], [-0.35, 2.3, -3.2, 0.5], [5.8, 2.3, -3.2, -0.6]]) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(0.25, r, 0); scene.add(g);
+  boite(0.2, 0.2, 0.46, blanc, 0, 0, 0.1, g); boite(0.13, 0.13, 0.03, sombre, 0, 0, 0.34, g); boite(0.04, 0.04, 0.02, voyant, 0.07, 0.07, 0.345, g);
+}
+
+/* ============ 6. FRENCH LABELS ============ */
+nom('Panneaux solaires', 3.2, 4.5, -2.4);
+nom('Batterie', -5.3, 1.45, -2.7);
+nom('Onduleur', -3.95, 2.3, -3.1);
+nom('Baie réseau', -1.95, 1.75, -2.5);
+nom('Wi-Fi', -0.9, 4.3, -0.2);
+nom('Caméra', -6.1, 3.8, 3.3);
+nom('Caméra', 6.1, 3.8, 2.9);
+nom('Réfrigérateur à vaccins', 4.8, 1.45, -2.5);
+nom('Réseau SNEL', 8.4, 6, -5.4);
+
+// Stars
+const pts = [];
+for (let i = 0; i < 500; i++) { const a = alea() * Math.PI * 2, e = 0.06 + alea() * 1.4;
+  pts.push(150 * Math.cos(e) * Math.cos(a), 150 * Math.sin(e), 150 * Math.cos(e) * Math.sin(a)); }
+const etoiles = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)),
+  new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, fog: false }));
+scene.add(etoiles);
+
+/* ============ 7. DAY, NIGHT AND POWER ON THE SCENE ============ */
+const NUIT = new THREE.Color(0x0b1622), JOUR = new THREE.Color(0xa9cddb), AUBE = new THREE.Color(0xdf9a5c);
+const niveau = { clinique: etat.clinique ? 1 : 0, quartier: etat.snel ? 1 : 0 };
+function eclairer(dt, t) {
+  const k = 1 - Math.exp(-dt * 7);                 // short fade instead of a hard switch
+  niveau.clinique += ((etat.clinique ? 1 : 0) - niveau.clinique) * k;
+  niveau.quartier += ((etat.snel ? 1 : 0) - niveau.quartier) * k;
+
+  const a = Math.PI * (etat.heure - 6) / 12, hauteur = Math.sin(a);
+  const jour = THREE.MathUtils.smoothstep(hauteur, -0.18, 0.3), nuit = 1 - jour;
+  const rasant = Math.max(0, 1 - Math.abs(hauteur) / 0.3) * 0.6;
+  scene.background.copy(NUIT).lerp(JOUR, jour).lerp(AUBE, rasant);
+  scene.fog.color.copy(scene.background);
+  if (hauteur > 0) soleil.position.set(Math.cos(a) * 45, hauteur * 45 + 4, 24); else soleil.position.set(-20, 35, 25);
+  soleil.color.set(hauteur > 0 ? 0xfff1d6 : 0x8fb0d0);
+  soleil.intensity = hauteur > 0 ? 0.25 + 3 * THREE.MathUtils.smoothstep(hauteur, 0, 0.35) : 0.25;
+  ciel.intensity = 0.28 + 1.5 * jour;
+  etoiles.material.opacity = nuit * 0.9;
+
+  const n = niveau.clinique, v = niveau.quartier;
+  lampeClinique.emissiveIntensity = n * (0.6 + 1.6 * nuit);
+  matEnseigne.emissiveIntensity = n * nuit * 0.8;
+  voyant.emissiveIntensity = n * 1.6; ecran.emissiveIntensity = n * 0.9;
+  lumieresClinique.forEach(l => l.intensity = n * (3 + 23 * nuit));
+  fenetreQuartier.emissiveIntensity = v * nuit * 1.5;
+  lampeRue.emissiveIntensity = v * nuit * 3;
+  lumieresRue.forEach(l => l.intensity = v * nuit * 70);
+
+  ondes.forEach((o, i) => { const p = calme ? (i + 1) / 4 : (t * 0.45 + i / 3) % 1;
+    o.scale.setScalar(0.3 + p * 1.1); o.material.opacity = (1 - p) * 0.8 * n; });
+}
+
+/* ============ 8. LIVE PANELS ============ */
+const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const ecrire = (id, texte) => { const e = $(id); if (e.textContent !== texte) e.textContent = texte; };
+const duree = h => { const m = Math.floor(h * 60 + 1e-6); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
+function afficher() {
+  const h = etat.heure, pct = etat.wh / B.capaciteWh * 100, sol = solaireW(h), tirage = tirageW(h);
+  const plein = pct > 99.9, enCharge = etat.snel || !etat.clinique ? (etat.snel || sol > 0) : tirage < 0;
+
+  ecrire('vBat', nf.format(pct) + ' %');
+  $('jauge').style.width = pct + '%';
+  ecrire('nBat', plein && enCharge ? 'Pleine' : enCharge ? 'En charge' : etat.clinique ? 'En décharge' : 'Réserve protégée');
+
+  ecrire('vCharge', nf.format(etat.clinique ? chargeW(h) : 0) + ' W');
+  ecrire('nCharge', `Production solaire : ${nf.format(sol)} W`);
+
+  if (!etat.clinique) { ecrire('vAuto', '0 h 00'); ecrire('nAuto', 'Réserve de batterie atteinte'); }
+  else if (tirage <= 0) { ecrire('vAuto', 'Solaire suffisant'); ecrire('nAuto', 'Le soleil couvre la consommation'); }
+  else { ecrire('vAuto', duree(Math.max(0, etat.wh - reserveWh) / tirage)); ecrire('nAuto', etat.snel ? 'En cas de coupure maintenant' : 'Au rythme actuel'); }
+
+  ecrire('vNet', etat.clinique ? 'En ligne' : 'Hors ligne');
+  ecrire('nNet', etat.clinique ? 'Baie, Wi-Fi et caméras alimentés' : 'Équipements sans courant');
+
+  const m = Math.floor(h * 60 + 1e-6);
+  ecrire('oHeure', `${String(Math.floor(m / 60)).padStart(2, '0')} h ${String(m % 60).padStart(2, '0')}`);
+  if (document.activeElement !== $('heure') || !glisse) $('heure').value = h;
+  $('heure').setAttribute('aria-valuetext', $('oHeure').textContent);
+  ecrire('etat', etat.snel ? 'SNEL en service.'
+    : etat.clinique ? 'Coupure SNEL : le quartier est sans courant, la clinique reste alimentée.'
+    : 'Réserve atteinte : la clinique est aussi sans courant.');
+  $('snel').setAttribute('aria-pressed', String(!etat.snel));
+  ecrire('snel', etat.snel ? 'Coupure SNEL' : 'Rétablir SNEL');
+}
+
+/* ============ 9. CONTROLS ============ */
+let glisse = false;
+$('heure').addEventListener('pointerdown', () => glisse = true);
+addEventListener('pointerup', () => glisse = false);
+addEventListener('pointercancel', () => glisse = false);
+$('heure').addEventListener('input', e => { etat.heure = +e.target.value; verifierReserve(); afficher(); });
+$('snel').addEventListener('click', () => { etat.snel = !etat.snel; verifierReserve(); afficher(); });
+const texteBoutonPause = () => ecrire('pause', etat.pause ? 'Reprendre' : 'Pause');
+$('pause').addEventListener('click', () => { etat.pause = !etat.pause; texteBoutonPause(); });
+$('vitesse').addEventListener('click', e => { etat.rapide = !etat.rapide; e.target.setAttribute('aria-pressed', String(etat.rapide)); e.target.textContent = etat.rapide ? 'Vitesse normale' : 'Accélérer ×10'; });
+$('noms').addEventListener('click', e => { const cache = hote.classList.toggle('sans-noms'); e.target.setAttribute('aria-pressed', String(!cache)); e.target.textContent = cache ? 'Afficher les noms' : 'Masquer les noms'; });
+const mqCalme = matchMedia('(prefers-reduced-motion: reduce)');
+let calme = mqCalme.matches; mqCalme.addEventListener('change', () => calme = mqCalme.matches);
+
+let cadre0 = true;
+function dimensionner() {
+  const w = hote.clientWidth, h = hote.clientHeight; if (!w || !h) return;
+  rendu.setSize(w, h); renduNoms.setSize(w, h);
+  camera.aspect = w / h;
+  if (cadre0) {                                    // stand further back on narrow screens
+    const recul = Math.max(1, 1.5 / camera.aspect);
+    orbite.target.set(0, 2.2, 0); camera.position.set(-2.6 * recul, 1.9 + 5 * recul, 19.5 * recul); cadre0 = false;
+  }
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(dimensionner).observe(hote);
+dimensionner(); texteBoutonPause();
+$('attente').remove();
+
+/* ============ 10. MAIN LOOP ============ */
+let avant = performance.now(), dernierAffichage = 0;
+rendu.setAnimationLoop(maintenant => {
+  const dt = Math.min(0.1, Math.max(0, (maintenant - avant) / 1000)); avant = maintenant;
+  if (!etat.pause && !glisse) avancer(dt * CONFIG.minutesParSeconde * (etat.rapide ? 10 : 1) / 60);
+  eclairer(dt, maintenant / 1000);
+  if (maintenant - dernierAffichage > 150) { afficher(); dernierAffichage = maintenant; }
+  orbite.update();
+  rendu.render(scene, camera); renduNoms.render(scene, camera);
+});
+afficher();
+</script>
+</body>
+</html>

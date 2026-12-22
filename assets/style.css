@@ -49,3 +49,4 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 3
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 footer a{color:var(--sand)}
 .why a{color:#fff}.why a:focus-visible{outline-color:#fff}
+.btn.alt{background:transparent;color:var(--copper);box-shadow:inset 0 0 0 2px var(--copper);margin-left:8px}.btn.alt:hover{background:var(--soft)}@media(max-width:520px){.btn.alt{margin:12px 0 0}}
