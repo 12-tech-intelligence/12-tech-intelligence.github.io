@@ -48,3 +48,4 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 3
 @media(max-width:520px){ol,.services div{grid-template-columns:1fr}.report{padding:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 footer a{color:var(--sand)}
+.why a{color:#fff}.why a:focus-visible{outline-color:#fff}
