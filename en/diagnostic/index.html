@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First visit checklist | 12 Tech Intelligence</title>
+<meta name="description" content="A checklist for a first visit to a clinic or school: electricity, batteries, internet, computers, security and who is responsible.">
+<link rel="canonical" href="https://12-tech-intelligence.github.io/en/diagnostic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="12 Tech Intelligence">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://12-tech-intelligence.github.io/en/diagnostic/">
+<meta property="og:title" content="First visit checklist">
+<meta property="og:description" content="A checklist for a first visit to a clinic or school: electricity, batteries, internet, computers, security and who is responsible.">
+<meta property="og:image" content="https://12-tech-intelligence.github.io/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/logo.png" type="image/png">
+<link rel="alternate" hreflang="fr" href="../../diagnostic/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Sora:wght@700&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible{outline:3px solid var(--copper);outline-offset:3px}
+button.btn{border:0;font:inherit;font-weight:600;cursor:pointer}
+.prep{display:inline-block;margin-bottom:22px;padding:4px 12px;border:2px solid var(--copper);border-radius:6px;color:var(--copper);font-weight:600}
+.consignes{margin:24px 0 0;padding-left:1.2em;max-width:62ch}
+.consignes li+li{margin-top:8px}
+.champs{display:grid;grid-template-columns:2fr 1fr;gap:20px 32px;margin-top:32px}
+.champs label,.note label{display:block;color:var(--muted);font-size:.95rem}
+.champs input,.note input{display:block;width:100%;min-width:0;min-height:44px;margin-top:4px;padding:8px 12px;border:1px solid var(--muted);border-radius:6px;background:#fff;color:var(--ink);font:inherit}
+.bloc{margin-top:52px}
+.tete{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.tete h3{font-size:1.4rem}
+.tete span{font-weight:600}
+.aide{margin-top:12px;color:var(--muted)}
+.qs{list-style:none;margin:0;padding:0}
+.qs>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 32px;align-items:center;padding-block:20px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+.rep{display:flex;flex-wrap:wrap;gap:8px}
+.rep label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;border:1px solid var(--muted);border-radius:6px;background:#fff;cursor:pointer}
+.rep input{width:18px;height:18px;margin:0;accent-color:var(--copper)}
+.rep label:has(:checked){border-color:var(--copper);box-shadow:inset 0 0 0 1px var(--copper);font-weight:600}
+.note{grid-column:1/-1}
+.papier{display:none}
+.resultats h3{margin-top:44px}
+.resultats h2+p,.resultats h3+p{margin-top:14px}
+.scores{list-style:none;margin:20px 0 0;padding:0;border-top:2px solid var(--ink)}
+.scores li{display:grid;grid-template-columns:1fr auto;gap:6px 24px;padding-block:14px;border-bottom:1px solid var(--line)}
+.scores strong+strong{white-space:nowrap}
+.barre,.detail{grid-column:1/-1}
+.barre{height:10px;border:1px solid var(--copper);border-radius:5px;background:#fff;overflow:hidden}
+.barre i{display:block;height:100%;background:var(--copper)}
+.detail{color:var(--muted);font-size:.95rem}
+.total{margin-top:16px;font-weight:600}
+ol.prios{grid-template-columns:repeat(3,1fr);margin-top:24px}
+.prios strong{display:block}
+.confirme{margin-top:24px;padding:20px;border:2px solid var(--copper);border-radius:8px;background:#fff}
+.confirme .btn{margin-top:16px}
+.message{margin-top:16px;min-height:1.6em}
+@media(max-width:860px){ol.prios{grid-template-columns:1fr}.qs>li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.champs{grid-template-columns:minmax(0,1fr)}}
+@page{size:A4;margin:14mm}
+@media print{
+body{background:#fff;color:#000;font-size:10pt;line-height:1.35}
+nav,footer,.ecran,.btn,.confirme,.message,.note input,.vide .resultats,.vide .tete span{display:none!important}
+.wrap{max-width:none;padding-inline:0}
+header .wrap{padding-block:0 8pt}
+.brand img{width:32px;height:32px}
+.intro,section.plain{padding-block:0 10pt}
+.month{background:#fff}
+.prep{margin-bottom:6pt;padding:1pt 6pt}
+h1{font-size:19pt}
+h2{font-size:14pt}
+.tete h3,h3{font-size:11.5pt}
+.champs{grid-template-columns:2fr 1fr;margin-top:8pt}
+.champs input{min-height:0;padding:2pt 0;border:0;border-bottom:1px solid #666;border-radius:0}
+.bloc{margin-top:14pt}
+.tete{padding-bottom:3pt;break-after:avoid}
+.aide{margin-top:4pt;break-after:avoid}
+.qs>li{grid-template-columns:minmax(0,1fr) auto;gap:2pt 14pt;padding-block:5pt;break-inside:avoid}
+.rep{flex-wrap:nowrap;gap:12pt}
+.rep label{min-height:0;padding:0;border:0;gap:4pt}
+.rep label:has(:checked){box-shadow:none}
+.rep input{width:11px;height:11px}
+.papier{display:block;min-height:14pt;border-bottom:1px dotted #666;overflow-wrap:anywhere}
+.resultats{margin-top:16pt}
+.resultats h2,.resultats h3{break-after:avoid}
+.resultats h3{margin-top:12pt}
+.resultats h2+p,.resultats h3+p{margin-top:4pt}
+.scores{margin-top:6pt}
+.scores li{gap:2pt 14pt;padding-block:4pt;break-inside:avoid}
+.barre{height:6px}
+.barre,.barre i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ol.prios{grid-template-columns:repeat(3,1fr);gap:14pt;margin-top:8pt}
+.prios li{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../../assets/logo.png" width="60" height="60" alt="">12 Tech Intelligence</a>
+<nav aria-label="Main navigation"><a href="../#services">Services</a><a href="../support/">Support</a><a href="../../simulation/" hreflang="fr">Simulation</a><a href="#contact">Contact</a><a href="../../diagnostic/" lang="fr" hreflang="fr">Français</a></nav>
+</div></header>
+<main>
+<div class="wrap intro">
+<p class="prep">Tool in preparation</p>
+<h1>First visit to a site.</h1>
+<div class="ecran">
+<p class="lead">A checklist to take stock of a clinic or school, and to know where to start.</p>
+<ul class="consignes">
+<li>Do not write any patient or pupil names, or any passwords.</li>
+<li>Look only: do not open or touch electrical equipment.</li>
+<li><span id="stockage" role="status">Your answers stay in this browser, on this device. Nothing is sent to us. On a shared device, clear them when you finish.</span></li>
+</ul>
+<noscript><p class="reserve">JavaScript is turned off: you can read and print the questions, but not answer them here.</p></noscript>
+</div>
+</div>
+<section class="plain month ecran"><div class="wrap">
+<h2>Why check</h2>
+<p class="reserve">In a 2021 survey of 24 health facilities in Malawi, 87.5% of the facilities had a solar system that had failed or was underperforming. This small sample does not describe the situation in DR Congo, but it shows why a check is useful.</p>
+<p class="aide">Source: <a href="https://solar-aid.org/wp-content/uploads/2022/04/Powering-Healthcare-Malawi-March-2022.pdf">Powering Healthcare Malawi, March 2022, published on the SolarAid website (PDF)</a></p>
+</div></section>
+<section class="plain" id="questions"><div class="wrap">
+<h2>The questions</h2>
+<p class="aide ecran">Choose “To check” if you could not confirm the answer on site.</p>
+<div class="champs">
+<div><label for="site">Facility</label><input id="site" type="text" maxlength="80" autocomplete="off"></div>
+<div><label for="date">Date of visit</label><input id="date" type="date" autocomplete="off"></div>
+</div>
+
+<div class="bloc" id="electricity">
+<div class="tete"><h3>Electricity</h3></div>
+<ul class="qs">
+<li id="e1" data-niveau="3" data-action="Have an electrician check the electrical panels, sockets and cables.">Are the electrical panels, sockets and cables in good condition, with no bare wires or burn marks?</li>
+<li id="e2" data-niveau="3" data-action="Have an electrician check the earthing and circuit breakers.">Is the installation earthed and protected by circuit breakers?</li>
+<li id="e3" data-niveau="3" data-action="Plan and test a backup for essential equipment.">Does essential equipment, such as lighting or vaccine fridges, stay powered during an outage?</li>
+<li id="e4" data-niveau="2" data-action="Have the backup source checked, whether solar or generator.">Is the solar system or generator working normally today?</li>
+<li id="e5" data-niveau="2" data-action="List the connected equipment and compare its power use with what the installation can supply.">Is the power use of connected equipment known and suited to the installation?</li>
+</ul>
+</div>
+
+<div class="bloc" id="batteries">
+<div class="tete"><h3>Batteries</h3></div>
+<p class="aide">If there are no batteries, answer No to the first question and leave the others blank.</p>
+<ul class="qs">
+<li id="b1" data-niveau="2" data-action="Measure how long the batteries last or, if there are none, study a backup solution.">Does the site have batteries that last through a usual outage?</li>
+<li id="b2" data-niveau="3" data-action="Have a technician examine the batteries, and do not touch them until then.">Are the batteries free of swelling, leaks and unusual smells?</li>
+<li id="b3" data-niveau="3" data-action="Have the battery location and its ventilation checked.">Are the batteries in a dry, ventilated place, away from heat?</li>
+<li id="b4" data-niveau="2" data-action="Have a technician clean and check the battery terminals.">Do the terminals look clean and free of corrosion?</li>
+<li id="b5" data-niveau="1" data-action="Record the battery model and installation date.">Are the model and age of the batteries known?</li>
+</ul>
+</div>
+
+<div class="bloc" id="internet">
+<div class="tete"><h3>Internet</h3></div>
+<ul class="qs">
+<li id="i1" data-niveau="2" data-action="Record internet outages for a week and look for the cause.">Does the connection work throughout the working day?</li>
+<li id="i2" data-niveau="2" data-action="Prepare and test a second connection, for example with a mobile SIM.">Is a second connection ready in case of an outage?</li>
+<li id="i3" data-niveau="2" data-action="Change the Wi-Fi password and keep it for staff only.">Is the work Wi-Fi protected by a password known only to staff?</li>
+<li id="i4" data-niveau="1" data-action="Record the cost of the internet plan and its renewal date.">Are the cost of the internet plan and its renewal date known?</li>
+</ul>
+</div>
+
+<div class="bloc" id="computers">
+<div class="tete"><h3>Computers</h3></div>
+<ul class="qs">
+<li id="o1" data-niveau="2" data-action="Check the computers needed for work and plan repairs.">Do the computers needed for daily work function?</li>
+<li id="o2" data-niveau="2" data-action="Protect the computers with a UPS or voltage regulator.">Are the computers protected against outages and voltage changes?</li>
+<li id="o3" data-niveau="2" data-action="Install updates and identify systems that no longer receive them.">Do the computers still receive security updates?</li>
+<li id="o4" data-niveau="2" data-action="Turn on and update the antivirus on every computer.">Is an up-to-date antivirus active on every computer?</li>
+<li id="o5" data-niveau="1" data-action="Make a list of computers and printers.">Is there an up-to-date list of computers and printers?</li>
+</ul>
+</div>
+
+<div class="bloc" id="security">
+<div class="tete"><h3>Security</h3></div>
+<ul class="qs">
+<li id="s1" data-niveau="3" data-action="Provide a fire extinguisher suitable for electrical fires and have it inspected.">Is a fire extinguisher suitable for electrical fires within reach and inspected?</li>
+<li id="s2" data-niveau="2" data-action="Set up a backup of important data at least once a week.">Is important data backed up at least once a week?</li>
+<li id="s3" data-niveau="2" data-action="Keep a protected copy of the backups in another place.">Is a copy of the backups kept in another place?</li>
+<li id="s4" data-niveau="2" data-action="Create an account and password for each user.">Does each user have their own account and password?</li>
+<li id="s5" data-niveau="2" data-action="Review accounts and remove access for people who have left.">Has access been removed for people who have left the facility?</li>
+<li id="s6" data-niveau="2" data-action="Lock up important equipment and record who holds the keys.">Is important equipment kept in a locked place?</li>
+</ul>
+</div>
+
+<div class="bloc" id="responsible">
+<div class="tete"><h3>Who is responsible</h3></div>
+<ul class="qs">
+<li id="r1" data-niveau="2" data-action="Name a person to look after power and IT.">Has a person been named to look after power and IT?</li>
+<li id="r2" data-niveau="1" data-action="Name and train a stand-in.">Is there a stand-in when that person is away?</li>
+<li id="r3" data-niveau="2" data-action="Display the steps to follow and who to contact when something fails.">Do staff know who to call when something fails?</li>
+<li id="r4" data-niveau="2" data-action="Set a budget for maintenance and parts.">Is there a budget for maintenance and parts?</li>
+<li id="r5" data-niveau="1" data-action="Start a logbook of faults and repairs.">Are faults and repairs recorded in writing?</li>
+</ul>
+</div>
+</div></section>
+
+<section class="plain month resultats" id="resultats" hidden><div class="wrap">
+<h2>The result</h2>
+<p>The score is the number of Yes answers out of all questions; No, To check and blank count as zero.</p>
+<ul class="scores" id="scores"></ul>
+<p class="total" id="total"></p>
+<h3>The 3 most urgent priorities</h3>
+<p>Dangers and essential services come first, then the risk of outages or data loss, then organisation. At the same level, No comes before To check.</p>
+<ol class="prios" id="priorites"></ol>
+<p class="total" id="etat-priorites"></p>
+<button class="btn" type="button" id="imprimer">Print</button>
+<button class="btn alt" type="button" id="effacer" aria-expanded="false" aria-controls="confirmation">Clear</button>
+<div class="confirme" id="confirmation" role="group" aria-labelledby="confirmation-texte" hidden>
+<p id="confirmation-texte">Clear all answers and notes? This cannot be undone.</p>
+<button class="btn" type="button" id="confirmer">Yes, clear everything</button>
+<button class="btn alt" type="button" id="annuler">Cancel</button>
+</div>
+<p class="message" id="message" role="status"></p>
+</div></section>
+
+<section class="plain now ecran"><div class="wrap">
+<h2>Preparing a first site</h2>
+<p>This checklist helps prepare a visit. It does not replace a check by an electrician or technician. Our first diagnostics in Kinshasa are planned for 2027.</p>
+<a class="btn" id="contact" href="https://www.linkedin.com/company/12-tech-intelligence/">Message us on LinkedIn</a>
+<a class="btn alt" href="../support/">See who does what</a>
+</div></section>
+</main>
+<footer><div class="wrap"><span>12 Tech Intelligence</span><span>Power. Connect. Protect.</span><a href="https://www.linkedin.com/company/12-tech-intelligence/">LinkedIn</a></div></footer>
+<script>
+(function () {
+  'use strict';
+  // Same key in both languages, so answers follow a change of language.
+  var CLE = '12tech-diagnostic-v1';
+  var REPONSES = { o: 'Yes', n: 'No', v: 'To check' };
+  var T = {
+    note: 'Short note (optional)',
+    noteDe: 'Short note (optional): ',
+    papier: 'Note: ',
+    vide: 'Blank',
+    deux: ': ',
+    total: function (oui, n) { return 'Total: ' + oui + ' Yes out of ' + n + ' questions.'; },
+    reponse: function (section, r) { return section + '. Answer: ' + r + '.'; },
+    commencer: 'Answer the questions to see the priorities.',
+    provisoire: function (n) { return 'Provisional result. Questions left blank: ' + n + '.'; },
+    aucune: 'No priorities: every answer is Yes.',
+    aucuneProvisoire: 'No priorities among your answers. ',
+    bloque: 'This browser does not allow saving. Your answers will be lost if you close or reload the page. Print it before you leave. Nothing is sent to us.',
+    efface: 'The answers and notes have been cleared.',
+    echec: 'The page is cleared, but the browser could not delete the saved copy. Clear this site\'s data in the browser settings.'
+  };
+
+  function id(x) { return document.getElementById(x); }
+  function el(balise, classe, texte) {
+    var e = document.createElement(balise);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  function vierge() { return { a: {}, n: {}, site: '', date: '' }; }
+
+  var etat = vierge();
+  var questions = [];
+  var blocs = Array.prototype.map.call(document.querySelectorAll('.bloc'), function (b) {
+    var score = el('span');
+    b.querySelector('.tete').appendChild(score);
+    var bloc = { nom: b.querySelector('h3').textContent, score: score, questions: [] };
+    b.querySelectorAll('.qs > li').forEach(function (li) {
+      var q = { id: li.id, li: li, niveau: Number(li.dataset.niveau), action: li.dataset.action, bloc: bloc, rang: questions.length, radios: {} };
+      construire(q);
+      bloc.questions.push(q);
+      questions.push(q);
+    });
+    return bloc;
+  });
+
+  function construire(q) {
+    var texte = el('p', '', q.li.textContent);
+    texte.id = q.id + '-texte';
+    q.li.textContent = '';
+    var groupe = el('div', 'rep');
+    groupe.setAttribute('role', 'radiogroup');
+    groupe.setAttribute('aria-labelledby', texte.id);
+    Object.keys(REPONSES).forEach(function (r) {
+      var label = el('label');
+      var radio = el('input');
+      radio.type = 'radio';
+      radio.name = q.id;
+      radio.value = r;
+      radio.autocomplete = 'off';
+      radio.addEventListener('change', function () {
+        etat.a[q.id] = r;
+        enregistrer();
+        calculer();
+      });
+      q.radios[r] = radio;
+      label.append(radio, REPONSES[r]);
+      groupe.appendChild(label);
+    });
+    var note = el('div', 'note');
+    var libelle = el('label', 'ecran', T.note);
+    q.note = el('input');
+    q.note.type = 'text';
+    q.note.id = q.id + '-note';
+    q.note.maxLength = 160;
+    q.note.autocomplete = 'off';
+    q.note.setAttribute('aria-label', T.noteDe + texte.textContent);
+    libelle.htmlFor = q.note.id;
+    q.papier = el('span', 'papier');
+    q.note.addEventListener('input', function () {
+      etat.n[q.id] = q.note.value;
+      q.papier.textContent = T.papier + q.note.value;
+      enregistrer();
+    });
+    note.append(libelle, q.note, q.papier);
+    q.li.append(texte, groupe, note);
+  }
+
+  function lire() {
+    etat = vierge();
+    try {
+      var d = JSON.parse(localStorage.getItem(CLE));
+      if (!d || typeof d !== 'object') return;
+      questions.forEach(function (q) {
+        if (d.a && REPONSES.hasOwnProperty(d.a[q.id])) etat.a[q.id] = d.a[q.id];
+        if (d.n && typeof d.n[q.id] === 'string') etat.n[q.id] = d.n[q.id].slice(0, 160);
+      });
+      if (typeof d.site === 'string') etat.site = d.site.slice(0, 80);
+      if (typeof d.date === 'string') etat.date = d.date;
+    } catch (e) { if (e.name !== 'SyntaxError') signaler(); }
+  }
+  function enregistrer() {
+    id('message').textContent = '';
+    try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { signaler(); }
+  }
+  function signaler() { id('stockage').textContent = T.bloque; }
+
+  function afficher() {
+    questions.forEach(function (q) {
+      Object.keys(REPONSES).forEach(function (r) { q.radios[r].checked = etat.a[q.id] === r; });
+      q.note.value = etat.n[q.id] || '';
+      q.papier.textContent = T.papier + q.note.value;
+    });
+    id('site').value = etat.site;
+    id('date').value = etat.date;
+    calculer();
+  }
+
+  function calculer() {
+    var oui = 0, sans = 0, urgences = [];
+    id('scores').textContent = '';
+    blocs.forEach(function (b) {
+      var c = { o: 0, n: 0, v: 0 }, n = b.questions.length;
+      b.questions.forEach(function (q) {
+        var r = etat.a[q.id];
+        if (!r) return;
+        c[r]++;
+        if (r !== 'o') urgences.push({ q: q, r: r });
+      });
+      var vides = n - c.o - c.n - c.v;
+      var score = c.o + ' / ' + n;
+      oui += c.o;
+      sans += vides;
+      b.score.textContent = score;
+
+      var ligne = el('li');
+      var barre = el('span', 'barre');
+      var plein = el('i');
+      barre.setAttribute('aria-hidden', 'true');
+      plein.style.width = (100 * c.o / n) + '%';
+      barre.appendChild(plein);
+      ligne.append(el('strong', '', b.nom), el('strong', '', score), barre,
+        el('span', 'detail', REPONSES.n + T.deux + c.n + ', ' + REPONSES.v + T.deux + c.v + ', ' + T.vide + T.deux + vides));
+      id('scores').appendChild(ligne);
+    });
+    id('total').textContent = T.total(oui, questions.length);
+    document.body.classList.toggle('vide', sans === questions.length);
+
+    urgences.sort(function (x, y) {
+      return y.q.niveau - x.q.niveau || (x.r === y.r ? 0 : x.r === 'n' ? -1 : 1) || x.q.rang - y.q.rang;
+    });
+    id('priorites').textContent = '';
+    urgences.slice(0, 3).forEach(function (u) {
+      var li = el('li');
+      var p = el('p');
+      var lien = el('a', '', T.reponse(u.q.bloc.nom, REPONSES[u.r]));
+      lien.setAttribute('href', '#' + u.q.id);
+      p.appendChild(lien);
+      li.append(el('strong', '', u.q.action), p);
+      id('priorites').appendChild(li);
+    });
+    id('priorites').hidden = !urgences.length;
+
+    var message = '';
+    if (sans === questions.length) message = T.commencer;
+    else if (sans) message = (urgences.length ? '' : T.aucuneProvisoire) + T.provisoire(sans);
+    else if (!urgences.length) message = T.aucune;
+    id('etat-priorites').textContent = message;
+  }
+
+  function confirmation(ouvrir) {
+    id('confirmation').hidden = !ouvrir;
+    id('effacer').setAttribute('aria-expanded', String(ouvrir));
+    id(ouvrir ? 'annuler' : 'effacer').focus();
+  }
+
+  ['site', 'date'].forEach(function (champ) {
+    id(champ).addEventListener('input', function () {
+      etat[champ] = id(champ).value;
+      enregistrer();
+    });
+  });
+  id('imprimer').addEventListener('click', function () { window.print(); });
+  id('effacer').addEventListener('click', function () {
+    id('message').textContent = '';
+    confirmation(id('confirmation').hidden);
+  });
+  id('annuler').addEventListener('click', function () { confirmation(false); });
+  id('confirmation').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') confirmation(false);
+  });
+  id('confirmer').addEventListener('click', function () {
+    var ok = true;
+    try { localStorage.removeItem(CLE); } catch (e) { ok = false; }
+    etat = vierge();
+    afficher();
+    confirmation(false);
+    id('message').textContent = ok ? T.efface : T.echec;
+  });
+  // Keeps two open tabs in agreement.
+  window.addEventListener('storage', function (e) {
+    if (e.key === CLE || e.key === null) { lire(); afficher(); }
+  });
+
+  lire();
+  afficher();
+  id('resultats').hidden = false;
+})();
+</script>
+</body>
+</html>
