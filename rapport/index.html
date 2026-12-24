@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exemple de rapport mensuel | 12 Tech Intelligence</title>
+<meta name="description" content="Exemple de rapport mensuel de disponibilité pour un bailleur : heures d'électricité, incidents, batteries, entretien et pièces. Données fictives.">
+<link rel="canonical" href="https://12-tech-intelligence.github.io/rapport/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="12 Tech Intelligence">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://12-tech-intelligence.github.io/rapport/">
+<meta property="og:title" content="Exemple de rapport mensuel">
+<meta property="og:description" content="Exemple de rapport mensuel de disponibilité pour un bailleur : heures d'électricité, incidents, batteries, entretien et pièces. Données fictives.">
+<meta property="og:image" content="https://12-tech-intelligence.github.io/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/logo.png" type="image/png">
+<link rel="alternate" hreflang="en" href="../en/rapport/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Sora:wght@700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.intro{padding-bottom:44px}
+.etiquette{display:inline-block;background:var(--solar);color:var(--ink);font-weight:600;padding:4px 12px;border-radius:4px;margin-bottom:22px}
+button.btn{border:0;font:inherit;font-weight:600;cursor:pointer}
+.btn[hidden]{display:none}
+button:focus-visible{outline:3px solid var(--copper);outline-offset:3px}
+.zone{padding-bottom:84px}
+.feuille h2{font-size:1.5rem;letter-spacing:-.01em}
+.feuille h3{margin-top:38px}
+.resume{display:grid;grid-template-columns:1fr 1.3fr;gap:12px 56px;align-items:start}
+.resume>*{min-width:0}
+.resume .big{margin-bottom:10px}
+.resume dl{margin-top:14px}
+.resume dl div:first-child{border-top:0}
+.plein{fill:var(--solar);background:var(--solar)}
+.coupe{fill:var(--copper);background:var(--copper)}
+.seuil{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.legende{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:12px;font-size:.95rem;max-width:none}
+.legende i{display:inline-block;width:12px;height:12px;margin-right:8px}
+.legende .trait{width:22px;height:0;border-top:2px dashed var(--ink);vertical-align:middle}
+.note{margin-top:10px;font-size:.95rem;max-width:80ch}
+.fait{margin-top:26px;padding-block:16px;border-block:1px solid var(--line);max-width:none}
+.feuille table{width:100%;border-collapse:collapse;margin-top:12px;font-size:1rem;line-height:1.45}
+.feuille th,.feuille td{text-align:left;vertical-align:top;padding:10px 18px 10px 0;border-bottom:1px solid var(--line)}
+.feuille thead th{border-bottom:2px solid var(--ink);font-weight:600}
+.feuille tfoot td{font-weight:600;border-bottom:0}
+.feuille th:last-child,.feuille td:last-child{padding-right:0}
+#incidents th:first-child{width:12%}#incidents th:nth-child(4){width:9%}
+#entretien th:first-child,#pieces th:first-child{width:28%}#entretien th:last-child,#pieces th:last-child{width:28%}
+.visite{margin-top:12px;max-width:80ch}
+.imprime{display:none}
+@media(max-width:860px){.zone{padding-bottom:60px}}
+@media screen and (max-width:700px){
+.resume{grid-template-columns:minmax(0,1fr)}
+.feuille table,.feuille tbody,.feuille tfoot,.feuille tr,.feuille td{display:block}
+.feuille thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.feuille tr{padding-block:14px;border-bottom:1px solid var(--line)}
+.feuille td{padding:3px 0;border:0}
+.feuille td[data-nom]::before{content:attr(data-nom) " : ";color:var(--muted)}
+}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+html{font-size:11px}
+body{background:#fff;line-height:1.4}
+body>header,body>footer,.intro,.contact{display:none}
+.wrap{max-width:none;padding:0}
+.feuille{border:0;border-radius:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.imprime{display:flex;justify-content:space-between;max-width:none;margin-bottom:10px;font-weight:600}
+.feuille .top{padding-bottom:6px}
+.feuille h3{margin-top:10px;break-after:avoid}
+.resume{grid-template-columns:1fr 1.3fr}
+.feuille .big{margin-top:12px;margin-bottom:4px}
+.resume dl{margin-top:4px}
+.resume dl div{padding-block:3px}
+.feuille svg{height:60px;margin-top:8px}
+.legende,.note{margin-top:4px}
+.fait{margin-top:10px;padding-block:6px}
+.fait a::after{content:" (" attr(href) ")"}
+.feuille table,.visite{margin-top:4px}
+.feuille th,.feuille td{padding:3px 12px 3px 0}
+.feuille tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../assets/logo.png" width="60" height="60" alt="">12 Tech Intelligence</a>
+<nav aria-label="Navigation principale"><a href="../#services">Services</a><a href="../support/">Support</a><a href="../simulation/">Simulation</a><a href="#contact">Contact</a><a href="../en/rapport/" lang="en" hreflang="en">English</a></nav>
+</div></header>
+<main>
+<div class="wrap intro">
+<p class="etiquette">Exemple, données fictives</p>
+<h1>Un mois d'électricité, sur une page.</h1>
+<p class="lead">Voici le rapport qu'un bailleur recevrait chaque mois : les heures d'électricité, les pannes et leurs causes, l'entretien et les pièces à prévoir.</p>
+<button class="btn" id="imprimer" type="button" hidden>Imprimer le rapport</button>
+<noscript><p class="reserve">Ce rapport est calculé dans votre navigateur. Activez JavaScript pour l'afficher.</p></noscript>
+</div>
+<div class="wrap zone">
+<article class="report feuille" id="feuille" aria-labelledby="titre" hidden>
+<p class="imprime"><span>12 Tech Intelligence</span><span>Exemple, données fictives</span></p>
+<div class="top"><h2 id="titre">Rapport de disponibilité</h2><span id="periode"></span></div>
+<div class="resume">
+<div><p class="big" id="total"></p><p id="part"></p></div>
+<dl>
+<div><dt id="nomSeuil"></dt><dd id="joursSeuil"></dd></div>
+<div><dt>Heures sans électricité</dt><dd id="perdues"></dd></div>
+<div><dt>Santé des batteries</dt><dd id="batterie"></dd></div>
+<div><dt>Visites</dt><dd id="nbVisites"></dd></div>
+</dl>
+</div>
+<h3>Heures d'électricité par jour</h3>
+<svg id="barres" viewBox="0 0 446 96" preserveAspectRatio="none" role="img"></svg>
+<div class="axis"><span>Jour 1</span><span id="dernier"></span></div>
+<p class="legende"><span><i class="plein"></i>Jour complet</span><span><i class="coupe"></i>Jour avec coupure</span><span><i class="trait"></i><span id="legendeSeuil"></span></span></p>
+<p class="note" id="detail"></p>
+<p class="fait">Pourquoi 22 heures : dans une étude portant sur 303 établissements de santé en RD Congo, disposer d'au moins 22 heures d'électricité fiable par jour était associé à une mortalité des patients hospitalisés inférieure de 41&nbsp;%. Une association ne prouve pas un lien de cause à effet. Source : <a href="https://www.pnas.org/doi/pdf/10.1073/pnas.2538126123" hreflang="en">étude publiée dans PNAS, PDF en anglais</a></p>
+<h3 id="hIncidents">Incidents</h3>
+<table id="incidents" aria-labelledby="hIncidents"></table>
+<h3>Visite du mois</h3>
+<div id="visites"></div>
+<h3 id="hEntretien">Prochain entretien</h3>
+<table id="entretien" aria-labelledby="hEntretien"></table>
+<h3 id="hPieces">Qui paie les prochaines pièces</h3>
+<table id="pieces" aria-labelledby="hPieces"></table>
+<p class="note">La répartition est fixée dans le plan écrit, avant le début du suivi. 12 Tech ne vend pas de matériel.</p>
+</article>
+</div>
+<section class="plain now month contact"><div class="wrap">
+<h2>Préparer un premier site</h2>
+<p>Aucun site n'est suivi à ce jour. Nos premiers diagnostics à Kinshasa sont prévus en 2027. Si vous financez une clinique, une école ou un programme solaire, écrivez-nous.</p>
+<a class="btn" id="contact" href="https://www.linkedin.com/company/12-tech-intelligence/">Nous écrire sur LinkedIn</a>
+<a class="btn alt" href="../support/">Voir qui fait quoi</a>
+</div></section>
+</main>
+<footer><div class="wrap"><span>12 Tech Intelligence</span><span>Énergie. Connectivité. Sécurité.</span><a href="https://www.linkedin.com/company/12-tech-intelligence/">LinkedIn</a></div></footer>
+<script>
+// Made-up data. Every total and percentage on the page is calculated from this block.
+// Keep the figures identical in en/rapport/index.html.
+const DATA = {
+  heuresParJour: 24,
+  seuil: 22,            // hours of power a day
+  batterie: 91,         // % of original capacity
+  // Hours of power, day 1 to day 30: same values as the bars on the home page
+  jours: [24, 24, 24, 24, 24, 24, 24, 21, 17, 22,
+          24, 24, 24, 24, 24, 24, 24, 24, 23, 24,
+          24, 24, 24, 20, 24, 24, 24, 24, 24, 24],
+  // jour + heure = start, duree = hours without power (may run past midnight)
+  incidents: [
+    { jour: 8, heure: 21, duree: 10,
+      cause: 'Câble de batterie desserré : pas de secours pendant une coupure SNEL.',
+      action: 'Ticket ouvert et technicien envoyé. Le courant est revenu avec la SNEL.',
+      prevention: 'Serrage des câbles contrôlé à chaque visite.' },
+    { jour: 10, heure: 9, duree: 2,
+      cause: 'Arrêt prévu pour réparer le câble en sécurité.',
+      action: 'Câble resserré et batteries testées par le technicien.',
+      prevention: "Heure de chaque arrêt convenue avec l'établissement." },
+    { jour: 19, heure: 14, duree: 1,
+      cause: "Surcharge : une bouilloire branchée sur le circuit essentiel.",
+      action: 'Appareil débranché et onduleur redémarré par le référent, guidé par téléphone.',
+      prevention: 'Prises du circuit essentiel étiquetées.' },
+    { jour: 24, heure: 2, duree: 4,
+      cause: 'Batteries vides après deux jours de pluie et une longue coupure SNEL.',
+      action: 'Appareils non essentiels éteints. Le courant est revenu avec la SNEL.',
+      prevention: "Seuil d'alerte relevé pour réduire la consommation plus tôt." }
+  ],
+  visites: [
+    { jour: 10, texte: 'le technicien de terrain a resserré le câble de batterie, contrôlé les autres bornes et testé les batteries.' }
+  ],
+  entretien: [
+    { quand: 'Mois suivant, jour 5', travaux: 'Panneaux nettoyés, ventilation dégagée, contrôle visuel.', qui: 'Référent du site' },
+    { quand: 'Dans deux mois', travaux: 'Visite préventive : bornes, batteries et essai réel de coupure.', qui: 'Technicien de terrain' }
+  ],
+  pieces: [
+    { piece: 'Câbles et cosses de batterie', quand: 'À la prochaine visite préventive', payeur: 'Clinique (propriétaire)' },
+    { piece: 'Batteries de remplacement', quand: 'À prévoir dans le budget annuel des pièces', payeur: 'Bailleur' }
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const ecrire = (id, texte) => { $(id).textContent = texte; };
+const somme = liste => liste.reduce((a, b) => a + b, 0);
+const nombre = n => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+const h = n => nombre(n) + '\u00a0h';
+const pct = n => nombre(n) + '\u00a0%';
+const pluriel = (n, mot) => n + '\u00a0' + mot + (n > 1 ? 's' : '');
+
+// Calculations
+const H = DATA.heuresParJour, nb = DATA.jours.length;
+const possible = nb * H;
+const total = somme(DATA.jours);
+const perdues = possible - total;
+const coupures = DATA.jours.map((v, i) => ({ jour: i + 1, v })).filter(j => j.v < H);
+const auSeuil = DATA.jours.filter(v => v >= DATA.seuil).length;
+const totalIncidents = somme(DATA.incidents.map(i => i.duree));
+const debut = i => (i.jour - 1) * H + i.heure;
+// Hours lost each day according to the incidents, compared with the daily bars
+const concorde = DATA.jours.every((v, d) => somme(DATA.incidents.map(i =>
+  Math.max(0, Math.min(debut(i) + i.duree, (d + 1) * H) - Math.max(debut(i), d * H)))) === H - v);
+
+// Summary
+ecrire('periode', `Clinique fictive, ${pluriel(nb, 'jour')}`);
+ecrire('total', h(total));
+ecrire('part', `d'électricité sur ${h(possible)}, soit ${pct(total / possible * 100)}`);
+ecrire('nomSeuil', `Jours avec au moins ${h(DATA.seuil)}`);
+ecrire('joursSeuil', `${auSeuil} sur ${nb}, soit ${pct(auSeuil / nb * 100)}`);
+ecrire('perdues', `${h(perdues)}, sur ${pluriel(coupures.length, 'jour')}`);
+ecrire('batterie', `${pct(DATA.batterie)} de la capacité d'origine`);
+ecrire('nbVisites', DATA.visites.length);
+
+// Daily bars
+const svg = $('barres'), echelle = 96 / H;
+const forme = (nom, attributs) => {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', nom);
+  for (const [cle, valeur] of Object.entries(attributs)) e.setAttribute(cle, valeur);
+  svg.append(e);
+};
+DATA.jours.forEach((v, i) => forme('rect', { x: i * 15, y: (H - v) * echelle, width: 11, height: v * echelle, class: v < H ? 'coupe' : 'plein' }));
+const ligne = (H - DATA.seuil) * echelle;
+forme('line', { x1: 0, x2: 446, y1: ligne, y2: ligne, class: 'seuil' });
+const phrase = `Jours avec coupure : ${coupures.map(j => `jour ${j.jour} (${h(j.v)})`).join(', ')}. Les autres jours : ${h(H)}.`;
+svg.setAttribute('aria-label', "Heures d'électricité par jour. " + phrase);
+ecrire('dernier', `Jour ${nb}`);
+ecrire('legendeSeuil', `Seuil de ${h(DATA.seuil)}`);
+ecrire('detail', phrase);
+
+// Tables. Roles are set because the narrow layout displays the rows as blocks.
+function element(nom, role, parent, texte) {
+  const e = document.createElement(nom);
+  e.setAttribute('role', role);
+  if (texte !== undefined) e.textContent = texte;
+  parent.append(e);
+  return e;
+}
+function tableau(id, colonnes, lignes) {
+  const t = $(id);
+  t.setAttribute('role', 'table');
+  const tete = element('tr', 'row', element('thead', 'rowgroup', t));
+  colonnes.forEach(c => { element('th', 'columnheader', tete, c).scope = 'col'; });
+  const corps = element('tbody', 'rowgroup', t);
+  lignes.forEach(cellules => {
+    const tr = element('tr', 'row', corps);
+    cellules.forEach((texte, i) => { element('td', 'cell', tr, texte).dataset.nom = colonnes[i]; });
+  });
+  return t;
+}
+const moment = heures => `jour ${Math.floor(heures / H) + 1}, ${h(heures % H)}`;
+const tIncidents = tableau('incidents', ['Début', 'Cause', 'Action', 'Durée', 'Prévention'],
+  DATA.incidents.map(i => [moment(debut(i)).replace('jour', 'Jour'), i.cause, i.action, h(i.duree), i.prevention]));
+const pied = element('tr', 'row', element('tfoot', 'rowgroup', tIncidents));
+element('td', 'cell', pied, 'Total des incidents').colSpan = 3;
+element('td', 'cell', pied, h(totalIncidents));
+element('td', 'cell', pied, concorde && totalIncidents === perdues
+  ? `Égal aux ${h(perdues)} perdues dans le mois`
+  : `Écart à corriger : ${h(perdues)} perdues dans le mois`);
+
+DATA.visites.forEach(v => {
+  const p = document.createElement('p');
+  p.className = 'visite';
+  p.textContent = `Jour ${v.jour} : ${v.texte}`;
+  $('visites').append(p);
+});
+tableau('entretien', ['Quand', 'Travaux', 'Qui'], DATA.entretien.map(e => [e.quand, e.travaux, e.qui]));
+tableau('pieces', ['Pièce', 'Quand', 'Qui paie'], DATA.pieces.map(p => [p.piece, p.quand, p.payeur]));
+
+$('feuille').hidden = false;
+$('imprimer').hidden = false;
+$('imprimer').addEventListener('click', () => window.print());
+</script>
+</body>
+</html>
