@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IT security | 12 Tech Intelligence</title>
+<meta name="description" content="A demonstration in four steps: a suspicious email arrives, the clinic keeps working. With five protections and what to do in the first ten minutes.">
+<link rel="canonical" href="https://12-tech-intelligence.github.io/en/securite/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="12 Tech Intelligence">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://12-tech-intelligence.github.io/en/securite/">
+<meta property="og:title" content="IT security">
+<meta property="og:description" content="A demonstration in four steps: a suspicious email arrives, the clinic keeps working. With five protections and what to do in the first ten minutes.">
+<meta property="og:image" content="https://12-tech-intelligence.github.io/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/logo.png" type="image/png">
+<link rel="alternate" hreflang="fr" href="../../securite/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Sora:wght@700&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+[hidden]{display:none!important}
+.symbols{position:absolute}
+.tag{display:inline-block;margin-bottom:18px;padding:4px 12px;border:2px solid var(--copper);border-radius:6px;color:var(--copper);font-weight:600}
+.demo{margin-top:36px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:18px}
+.controls p{font-weight:600}
+.buttons{display:flex;flex-wrap:wrap;gap:10px}
+.buttons .btn{margin:0;border:0;font:inherit;font-weight:600;cursor:pointer}
+.buttons .btn[aria-disabled=true]{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--copper);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.step h3{margin-top:22px;font-size:1.35rem}
+.step p{margin-top:10px}
+.step+.step{margin-top:40px}
+.demo.on .step{margin-top:0}
+.step svg{background:var(--sand);border-radius:6px}
+.l{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{stroke:var(--copper)}
+.dash{stroke-dasharray:3 11}
+.w{fill:#fff}
+.s{fill:var(--solar)}
+.k{fill:var(--copper)}
+.i{fill:var(--ink)}
+.note{margin-top:36px}
+@media(prefers-reduced-motion:no-preference){.demo.on .step{animation:appear .35s ease-out}@keyframes appear{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+<svg class="symbols" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="pc" viewBox="0 0 100 90"><rect class="l w" x="5" y="5" width="90" height="58" rx="5"/><rect class="i" x="43" y="63" width="14" height="14"/><rect class="i" x="26" y="77" width="48" height="6" rx="3"/></symbol>
+<symbol id="pc-ok" viewBox="0 0 100 90"><use href="#pc" width="100" height="90"/><rect class="s" x="14" y="14" width="72" height="40" rx="2"/><path class="l" d="M37 34l9 9 17-18"/></symbol>
+</svg>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../../assets/logo.png" width="60" height="60" alt="">12 Tech Intelligence</a>
+<nav aria-label="Main navigation"><a href="../#services">Services</a><a href="../support/">Support</a><a href="../../simulation/" hreflang="fr">Simulation</a><a href="#contact">Contact</a><a href="../../securite/" lang="fr" hreflang="fr">Français</a></nav>
+</div></header>
+<main>
+<div class="wrap intro">
+<p class="tag">Demonstration</p>
+<h1>A suspicious email, a clinic that keeps working.</h1>
+<p class="lead">Anyone can click on the wrong thing. With some preparation, it stays a contained incident. Here is how, in four steps.</p>
+</div>
+<section class="plain month" id="demonstration"><div class="wrap">
+<h2>The incident, step by step</h2>
+<figure class="report demo" id="demo">
+<div class="top"><span>Fictional clinic, 6 computers</span><span>Times made up for the example</span></div>
+<div class="controls" id="controls" hidden>
+<p id="status" role="status" aria-atomic="true"><span id="count"></span><span class="vh" id="spoken"></span></p>
+<div class="buttons"><button class="btn alt" type="button" id="prev">Previous</button><button class="btn" type="button" id="next">Next</button></div>
+</div>
+<div class="step" data-minutes="0" data-offline="0">
+<svg viewBox="0 0 640 260" role="img" aria-label="An envelope marked with a caution sign moves towards a computer">
+<rect class="l w" x="70" y="80" width="170" height="110" rx="6"/><path class="l" d="M72 86l83 60 83-60"/>
+<path class="k" d="M240 40l36 62h-72z"/><path class="l" style="stroke:#fff" d="M240 62v16M240 90v.1"/>
+<path class="l c dash" d="M270 140h110"/><path class="l c" d="M378 126l16 14-16 14"/>
+<use href="#pc" x="415" y="55" width="170" height="153"/><path class="l" d="M450 92h100M450 112h70M450 132h84"/>
+</svg>
+<h3>A suspicious email arrives</h3>
+<p>The message mentions an urgent invoice. The sender is unknown. Someone at reception opens the attachment, finds the result odd and reports it straight away.</p>
+</div>
+<div class="step" data-minutes="4" data-offline="1">
+<svg viewBox="0 0 640 260" role="img" aria-label="Six computers on the same network. The cable of the third is unplugged, the other five stay connected">
+<rect class="i" x="260" y="26" width="120" height="30" rx="6"/><circle class="s" cx="282" cy="41" r="5"/><circle class="s" cx="302" cy="41" r="5"/><circle class="s" cx="322" cy="41" r="5"/>
+<path class="l" d="M320 56v34M65 90h510M65 90v60M167 90v60M371 90v60M473 90v60M575 90v60M269 90v12"/>
+<path class="l c" d="M257 112l24 14M281 112l-24 14"/>
+<rect class="l c dash" x="223" y="138" width="92" height="96" rx="8"/>
+<use href="#pc-ok" x="25" y="148" width="80" height="72"/><use href="#pc-ok" x="127" y="148" width="80" height="72"/><use href="#pc" x="229" y="148" width="80" height="72"/><use href="#pc-ok" x="331" y="148" width="80" height="72"/><use href="#pc-ok" x="433" y="148" width="80" height="72"/><use href="#pc-ok" x="535" y="148" width="80" height="72"/>
+<path class="l c" d="M261 175h16"/>
+</svg>
+<h3>One computer is isolated</h3>
+<p>The affected computer is taken off the network, both cable and Wi-Fi. It stays switched on so it can be examined. The other five are checked and stay in use. Reception moves to another computer.</p>
+</div>
+<div class="step" data-minutes="140" data-offline="1">
+<svg viewBox="0 0 640 260" role="img" aria-label="Files move from a backup disk to a computer">
+<path class="l w" d="M75 70v120c0 16 34 28 75 28s75-12 75-28V70"/><ellipse class="l s" cx="150" cy="70" rx="75" ry="28"/><path class="l" d="M75 110c0 16 34 28 75 28s75-12 75-28M75 150c0 16 34 28 75 28s75-12 75-28"/>
+<path class="l c dash" d="M250 160h125"/><path class="l c" d="M374 146l16 14-16 14"/>
+<path class="l w" d="M285 70h32l18 18v46h-50z"/><path class="l" d="M317 70v18h18M297 104h26M297 118h26"/>
+<use href="#pc" x="415" y="55" width="170" height="153"/><rect class="l" x="450" y="104" width="100" height="18" rx="9"/><rect class="s" x="454" y="108" width="66" height="10" rx="5"/>
+</svg>
+<h3>The backup is restored</h3>
+<p>The computer is wiped and reinstalled, then its files are brought back from last night's backup, which had already been tested. Anything entered on it since then is typed in again from the paper records.</p>
+</div>
+<div class="step" data-minutes="170" data-offline="0">
+<svg viewBox="0 0 640 260" role="img" aria-label="A clinic with lit windows, next to six working computers">
+<path class="l" d="M30 220h250"/><rect class="l w" x="50" y="80" width="210" height="140"/><path class="l k" d="M38 80l117-46 117 46z"/>
+<rect class="l s" x="70" y="140" width="40" height="36"/><rect class="l s" x="200" y="140" width="40" height="36"/><rect class="l" x="133" y="156" width="44" height="64"/>
+<path class="l c" d="M95 110h36l10-16 16 30 12-14h46"/>
+<use href="#pc-ok" x="320" y="36" width="90" height="81"/><use href="#pc-ok" x="420" y="36" width="90" height="81"/><use href="#pc-ok" x="520" y="36" width="90" height="81"/><use href="#pc-ok" x="320" y="140" width="90" height="81"/><use href="#pc-ok" x="420" y="140" width="90" height="81"/><use href="#pc-ok" x="520" y="140" width="90" height="81"/>
+</svg>
+<h3>The clinic keeps working</h3>
+<p>The computer is checked, then reconnected. All six computers are in use and consultations never stopped. The team writes down what happened and what to improve.</p>
+</div>
+<dl id="readout" hidden><div><dt>Time</dt><dd id="clock"></dd></div><div><dt>Time since the email was opened</dt><dd id="elapsed"></dd></div><div><dt>Computers in use</dt><dd id="working"></dd></div></dl>
+<figcaption>Simplified example with made-up data. A real incident can take longer and need a specialist.</figcaption>
+</figure>
+</div></section>
+<section class="plain" id="protections"><div class="wrap">
+<h2>Five useful protections</h2>
+<div class="services">
+<div><h3>Personal accounts with MFA</h3><p>Prevents a stolen password from being enough to get in: a second code is required.</p></div>
+<div><h3>Updates</h3><p>Prevent a known flaw that already has a fix from being used as a way in.</p></div>
+<div><h3>Tested backups</h3><p>Prevent the loss of records, or finding out too late that a copy cannot be read.</p></div>
+<div><h3>Separate networks</h3><p>Prevent a problem on one computer or on the visitor Wi-Fi from reaching other equipment.</p></div>
+<div><h3>Staff training</h3><p>Prevents a deceptive message from going unnoticed, or a click from being reported too late.</p></div>
+</div>
+<p class="note">For context: INTERPOL's 2026 African Cyberthreat Assessment says reported cybercrime losses in Africa rose from 192 million US dollars in 2024 to 484 million in 2025, about 2.5 times as much. This total does not measure the risk to your own site. Source: <a href="https://www.interpol.int/content/download/24663/file/INTERPOL%20AFRICAN%20CYBERTHREAT%20ASSESSMENT%20REPORT%202026.pdf">INTERPOL, African Cyberthreat Assessment Report 2026 (PDF)</a></p>
+</div></section>
+<section class="plain month" id="ten-minutes"><div class="wrap">
+<h2>Someone clicked: the first 10 minutes</h2>
+<ol class="cinq">
+<li><h3>Disconnect</h3><p class="cible">Minutes 0 to 1</p><p>Unplug the network cable and turn off Wi-Fi on the computer. Leave it switched on.</p></li>
+<li><h3>Tell someone</h3><p class="cible">Minutes 1 to 3</p><p>Phone the person in charge of IT. Do not use email on the affected computer.</p></li>
+<li><h3>Protect the account</h3><p class="cible">Minutes 3 to 6</p><p>If a password was typed in, change it from another device and sign out of all open sessions.</p></li>
+<li><h3>Write it down</h3><p class="cible">Minutes 6 to 8</p><p>Note the time, the sender and what was opened. Keep the email, without forwarding it.</p></li>
+<li><h3>Warn the team</h3><p class="cible">Minutes 8 to 10</p><p>Ask colleagues not to open the message and to say if they received it.</p></li>
+</ol>
+<p class="reserve">If the device is used in a patient's care, speak to the clinician in charge before disconnecting it. If bank details were entered, call your bank too. These times are a guide. Thank the person who reports it: people speak up sooner when they do not fear blame.</p>
+<a class="btn alt first" href="../support/">See who does what</a>
+</div></section>
+<section class="plain now"><div class="wrap">
+<h2>Talk to us</h2>
+<p>12 Tech Intelligence is in its launch phase. Our first diagnostics in Kinshasa are planned for 2027. If you run a clinic or a school, write to us.</p>
+<a class="btn" id="contact" href="https://www.linkedin.com/company/12-tech-intelligence/">Message us on LinkedIn</a>
+</div></section>
+</main>
+<footer><div class="wrap"><span>12 Tech Intelligence</span><span>Power. Connect. Protect.</span><a href="https://www.linkedin.com/company/12-tech-intelligence/">LinkedIn</a></div></footer>
+<script>
+(function () {
+  // Made-up data. Minutes and offline computers are in the data- attributes of each step.
+  var START = 9 * 60 + 10; // 9:10
+  var COMPUTERS = 6;
+  var get = function (id) { return document.getElementById(id); };
+  var steps = Array.prototype.slice.call(document.querySelectorAll('#demo .step'));
+  var prev = get('prev'), next = get('next');
+  var current = 0;
+
+  function clock(m) {
+    return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+  }
+  function duration(m) {
+    var h = Math.floor(m / 60);
+    return h ? h + ' h ' + String(m % 60).padStart(2, '0') + ' min' : m + ' min';
+  }
+  function show(n) {
+    current = n;
+    steps.forEach(function (step, i) { step.hidden = i !== n; });
+    var minutes = Number(steps[n].dataset.minutes);
+    get('count').textContent = 'Step ' + (n + 1) + ' of ' + steps.length;
+    get('spoken').textContent = ': ' + steps[n].querySelector('h3').textContent;
+    get('clock').textContent = clock(START + minutes);
+    get('elapsed').textContent = duration(minutes);
+    get('working').textContent = (COMPUTERS - Number(steps[n].dataset.offline)) + ' of ' + COMPUTERS;
+    // aria-disabled keeps keyboard focus on the button at the first and last steps.
+    prev.setAttribute('aria-disabled', String(n === 0));
+    next.setAttribute('aria-disabled', String(n === steps.length - 1));
+  }
+  prev.addEventListener('click', function () { if (current > 0) show(current - 1); });
+  next.addEventListener('click', function () { if (current < steps.length - 1) show(current + 1); });
+
+  // Without JavaScript, the four steps stay visible one below the other.
+  get('demo').classList.add('on');
+  get('controls').hidden = false;
+  get('readout').hidden = false;
+  show(0);
+})();
+</script>
+</body>
+</html>

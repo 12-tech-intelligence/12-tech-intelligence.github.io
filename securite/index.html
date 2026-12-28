@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sécurité informatique | 12 Tech Intelligence</title>
+<meta name="description" content="Une démonstration en quatre étapes : un e-mail suspect arrive, la clinique continue de travailler. Avec cinq protections et les gestes des dix premières minutes.">
+<link rel="canonical" href="https://12-tech-intelligence.github.io/securite/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="12 Tech Intelligence">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://12-tech-intelligence.github.io/securite/">
+<meta property="og:title" content="Sécurité informatique">
+<meta property="og:description" content="Une démonstration en quatre étapes : un e-mail suspect arrive, la clinique continue de travailler. Avec cinq protections et les gestes des dix premières minutes.">
+<meta property="og:image" content="https://12-tech-intelligence.github.io/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/logo.png" type="image/png">
+<link rel="alternate" hreflang="en" href="../en/securite/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Sora:wght@700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+[hidden]{display:none!important}
+.symbols{position:absolute}
+.tag{display:inline-block;margin-bottom:18px;padding:4px 12px;border:2px solid var(--copper);border-radius:6px;color:var(--copper);font-weight:600}
+.demo{margin-top:36px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:18px}
+.controls p{font-weight:600}
+.buttons{display:flex;flex-wrap:wrap;gap:10px}
+.buttons .btn{margin:0;border:0;font:inherit;font-weight:600;cursor:pointer}
+.buttons .btn[aria-disabled=true]{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--copper);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.step h3{margin-top:22px;font-size:1.35rem}
+.step p{margin-top:10px}
+.step+.step{margin-top:40px}
+.demo.on .step{margin-top:0}
+.step svg{background:var(--sand);border-radius:6px}
+.l{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.c{stroke:var(--copper)}
+.dash{stroke-dasharray:3 11}
+.w{fill:#fff}
+.s{fill:var(--solar)}
+.k{fill:var(--copper)}
+.i{fill:var(--ink)}
+.note{margin-top:36px}
+@media(prefers-reduced-motion:no-preference){.demo.on .step{animation:appear .35s ease-out}@keyframes appear{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+<svg class="symbols" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="pc" viewBox="0 0 100 90"><rect class="l w" x="5" y="5" width="90" height="58" rx="5"/><rect class="i" x="43" y="63" width="14" height="14"/><rect class="i" x="26" y="77" width="48" height="6" rx="3"/></symbol>
+<symbol id="pc-ok" viewBox="0 0 100 90"><use href="#pc" width="100" height="90"/><rect class="s" x="14" y="14" width="72" height="40" rx="2"/><path class="l" d="M37 34l9 9 17-18"/></symbol>
+</svg>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../assets/logo.png" width="60" height="60" alt="">12 Tech Intelligence</a>
+<nav aria-label="Navigation principale"><a href="../#services">Services</a><a href="../support/">Support</a><a href="../simulation/">Simulation</a><a href="#contact">Contact</a><a href="../en/securite/" lang="en" hreflang="en">English</a></nav>
+</div></header>
+<main>
+<div class="wrap intro">
+<p class="tag">Démonstration</p>
+<h1>Un e-mail suspect, une clinique qui continue.</h1>
+<p class="lead">Un clic de trop peut arriver à tout le monde. Avec un peu de préparation, il reste un incident limité. Voici comment, en quatre étapes.</p>
+</div>
+<section class="plain month" id="demonstration"><div class="wrap">
+<h2>L'incident, étape par étape</h2>
+<figure class="report demo" id="demo">
+<div class="top"><span>Clinique fictive, 6 postes informatiques</span><span>Horaires inventés pour l'exemple</span></div>
+<div class="controls" id="controls" hidden>
+<p id="status" role="status" aria-atomic="true"><span id="count"></span><span class="vh" id="spoken"></span></p>
+<div class="buttons"><button class="btn alt" type="button" id="prev">Précédent</button><button class="btn" type="button" id="next">Suivant</button></div>
+</div>
+<div class="step" data-minutes="0" data-offline="0">
+<svg viewBox="0 0 640 260" role="img" aria-label="Une enveloppe marquée d'un signe d'attention se dirige vers un ordinateur">
+<rect class="l w" x="70" y="80" width="170" height="110" rx="6"/><path class="l" d="M72 86l83 60 83-60"/>
+<path class="k" d="M240 40l36 62h-72z"/><path class="l" style="stroke:#fff" d="M240 62v16M240 90v.1"/>
+<path class="l c dash" d="M270 140h110"/><path class="l c" d="M378 126l16 14-16 14"/>
+<use href="#pc" x="415" y="55" width="170" height="153"/><path class="l" d="M450 92h100M450 112h70M450 132h84"/>
+</svg>
+<h3>Un e-mail suspect arrive</h3>
+<p>Le message parle d'une facture urgente. L'expéditeur est inconnu. À l'accueil, une personne ouvre la pièce jointe, trouve le résultat étrange et le signale tout de suite.</p>
+</div>
+<div class="step" data-minutes="4" data-offline="1">
+<svg viewBox="0 0 640 260" role="img" aria-label="Six ordinateurs reliés au même réseau. Le câble du troisième est débranché, les cinq autres restent connectés">
+<rect class="i" x="260" y="26" width="120" height="30" rx="6"/><circle class="s" cx="282" cy="41" r="5"/><circle class="s" cx="302" cy="41" r="5"/><circle class="s" cx="322" cy="41" r="5"/>
+<path class="l" d="M320 56v34M65 90h510M65 90v60M167 90v60M371 90v60M473 90v60M575 90v60M269 90v12"/>
+<path class="l c" d="M257 112l24 14M281 112l-24 14"/>
+<rect class="l c dash" x="223" y="138" width="92" height="96" rx="8"/>
+<use href="#pc-ok" x="25" y="148" width="80" height="72"/><use href="#pc-ok" x="127" y="148" width="80" height="72"/><use href="#pc" x="229" y="148" width="80" height="72"/><use href="#pc-ok" x="331" y="148" width="80" height="72"/><use href="#pc-ok" x="433" y="148" width="80" height="72"/><use href="#pc-ok" x="535" y="148" width="80" height="72"/>
+<path class="l c" d="M261 175h16"/>
+</svg>
+<h3>Un poste est isolé</h3>
+<p>Le poste concerné est débranché du réseau, câble et Wi-Fi. Il reste allumé pour l'analyse. Les cinq autres postes sont contrôlés et continuent de servir. L'accueil passe sur un autre poste.</p>
+</div>
+<div class="step" data-minutes="140" data-offline="1">
+<svg viewBox="0 0 640 260" role="img" aria-label="Des fichiers passent d'un disque de sauvegarde vers un ordinateur">
+<path class="l w" d="M75 70v120c0 16 34 28 75 28s75-12 75-28V70"/><ellipse class="l s" cx="150" cy="70" rx="75" ry="28"/><path class="l" d="M75 110c0 16 34 28 75 28s75-12 75-28M75 150c0 16 34 28 75 28s75-12 75-28"/>
+<path class="l c dash" d="M250 160h125"/><path class="l c" d="M374 146l16 14-16 14"/>
+<path class="l w" d="M285 70h32l18 18v46h-50z"/><path class="l" d="M317 70v18h18M297 104h26M297 118h26"/>
+<use href="#pc" x="415" y="55" width="170" height="153"/><rect class="l" x="450" y="104" width="100" height="18" rx="9"/><rect class="s" x="454" y="108" width="66" height="10" rx="5"/>
+</svg>
+<h3>La sauvegarde est restaurée</h3>
+<p>Le poste est remis à neuf, puis ses fichiers sont repris de la sauvegarde de la nuit, déjà testée. Les saisies faites sur ce poste depuis cette nuit sont à refaire, à partir des fiches papier.</p>
+</div>
+<div class="step" data-minutes="170" data-offline="0">
+<svg viewBox="0 0 640 260" role="img" aria-label="Une clinique aux fenêtres éclairées, à côté de six ordinateurs qui fonctionnent">
+<path class="l" d="M30 220h250"/><rect class="l w" x="50" y="80" width="210" height="140"/><path class="l k" d="M38 80l117-46 117 46z"/>
+<rect class="l s" x="70" y="140" width="40" height="36"/><rect class="l s" x="200" y="140" width="40" height="36"/><rect class="l" x="133" y="156" width="44" height="64"/>
+<path class="l c" d="M95 110h36l10-16 16 30 12-14h46"/>
+<use href="#pc-ok" x="320" y="36" width="90" height="81"/><use href="#pc-ok" x="420" y="36" width="90" height="81"/><use href="#pc-ok" x="520" y="36" width="90" height="81"/><use href="#pc-ok" x="320" y="140" width="90" height="81"/><use href="#pc-ok" x="420" y="140" width="90" height="81"/><use href="#pc-ok" x="520" y="140" width="90" height="81"/>
+</svg>
+<h3>La clinique continue de travailler</h3>
+<p>Le poste est contrôlé puis reconnecté. Les six postes sont en service et les consultations n'ont pas cessé. L'équipe note ce qui s'est passé et ce qu'il faut améliorer.</p>
+</div>
+<dl id="readout" hidden><div><dt>Heure</dt><dd id="clock"></dd></div><div><dt>Temps depuis l'ouverture de l'e-mail</dt><dd id="elapsed"></dd></div><div><dt>Postes en service</dt><dd id="working"></dd></div></dl>
+<figcaption>Exemple simplifié avec des données fictives. Un incident réel peut demander plus de temps et l'aide d'un spécialiste.</figcaption>
+</figure>
+</div></section>
+<section class="plain" id="protections"><div class="wrap">
+<h2>Cinq protections utiles</h2>
+<div class="services">
+<div><h3>Comptes personnels avec MFA</h3><p>Évite qu'un mot de passe volé suffise pour entrer : un second code est demandé.</p></div>
+<div><h3>Mises à jour</h3><p>Évitent qu'une faille déjà connue et corrigée serve de porte d'entrée.</p></div>
+<div><h3>Sauvegardes testées</h3><p>Évitent de perdre les dossiers, ou de découvrir trop tard qu'une copie est illisible.</p></div>
+<div><h3>Réseaux séparés</h3><p>Évitent qu'un problème sur un poste ou sur le Wi-Fi des visiteurs atteigne les autres équipements.</p></div>
+<div><h3>Formation du personnel</h3><p>Évite qu'un message piégé passe inaperçu ou qu'un clic soit signalé trop tard.</p></div>
+</div>
+<p class="note">Pour situer le sujet : selon l'évaluation 2026 des cybermenaces en Afrique publiée par INTERPOL, les pertes déclarées liées à la cybercriminalité sur le continent sont passées de 192 millions de dollars américains en 2024 à 484 millions en 2025, soit une multiplication par environ 2,5. Ce total ne mesure pas le risque propre à votre établissement. Source : <a href="https://www.interpol.int/content/download/24663/file/INTERPOL%20AFRICAN%20CYBERTHREAT%20ASSESSMENT%20REPORT%202026.pdf" hreflang="en">INTERPOL, African Cyberthreat Assessment Report 2026 (PDF en anglais)</a></p>
+</div></section>
+<section class="plain month" id="dix-minutes"><div class="wrap">
+<h2>Quelqu'un a cliqué : les 10 premières minutes</h2>
+<ol class="cinq">
+<li><h3>Débrancher</h3><p class="cible">Minutes 0 à 1</p><p>Retirez le câble réseau et coupez le Wi-Fi du poste. Laissez-le allumé.</p></li>
+<li><h3>Prévenir</h3><p class="cible">Minutes 1 à 3</p><p>Appelez votre responsable informatique. N'utilisez pas la messagerie du poste concerné.</p></li>
+<li><h3>Protéger le compte</h3><p class="cible">Minutes 3 à 6</p><p>Si un mot de passe a été saisi, changez-le depuis un autre appareil et fermez les sessions ouvertes.</p></li>
+<li><h3>Noter</h3><p class="cible">Minutes 6 à 8</p><p>Écrivez l'heure, l'expéditeur et ce qui a été ouvert. Gardez l'e-mail, sans le transférer.</p></li>
+<li><h3>Avertir l'équipe</h3><p class="cible">Minutes 8 à 10</p><p>Demandez à vos collègues de ne pas ouvrir ce message et de signaler s'ils l'ont reçu.</p></li>
+</ol>
+<p class="reserve">Si l'appareil sert aux soins d'un patient, parlez-en au soignant responsable avant de le débrancher. Si des données bancaires ont été saisies, appelez aussi votre banque. Ces durées sont des repères. Remerciez la personne qui signale : sans crainte du reproche, on prévient plus vite.</p>
+<a class="btn alt first" href="../support/">Voir qui fait quoi</a>
+</div></section>
+<section class="plain now"><div class="wrap">
+<h2>En parler avec nous</h2>
+<p>12 Tech Intelligence est en phase de lancement. Nos premiers diagnostics à Kinshasa sont prévus en 2027. Si vous dirigez une clinique ou une école, écrivez-nous.</p>
+<a class="btn" id="contact" href="https://www.linkedin.com/company/12-tech-intelligence/">Nous écrire sur LinkedIn</a>
+</div></section>
+</main>
+<footer><div class="wrap"><span>12 Tech Intelligence</span><span>Énergie. Connectivité. Sécurité.</span><a href="https://www.linkedin.com/company/12-tech-intelligence/">LinkedIn</a></div></footer>
+<script>
+(function () {
+  // Données fictives. Les minutes et les postes hors service sont dans les attributs data- de chaque étape.
+  var START = 9 * 60 + 10; // 9 h 10
+  var COMPUTERS = 6;
+  var get = function (id) { return document.getElementById(id); };
+  var steps = Array.prototype.slice.call(document.querySelectorAll('#demo .step'));
+  var prev = get('prev'), next = get('next');
+  var current = 0;
+
+  function clock(m) {
+    return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
+  }
+  function duration(m) {
+    var h = Math.floor(m / 60);
+    return h ? h + ' h ' + String(m % 60).padStart(2, '0') + ' min' : m + ' min';
+  }
+  function show(n) {
+    current = n;
+    steps.forEach(function (step, i) { step.hidden = i !== n; });
+    var minutes = Number(steps[n].dataset.minutes);
+    get('count').textContent = 'Étape ' + (n + 1) + ' sur ' + steps.length;
+    get('spoken').textContent = ' : ' + steps[n].querySelector('h3').textContent;
+    get('clock').textContent = clock(START + minutes);
+    get('elapsed').textContent = duration(minutes);
+    get('working').textContent = (COMPUTERS - Number(steps[n].dataset.offline)) + ' sur ' + COMPUTERS;
+    // aria-disabled garde le focus clavier sur le bouton à la première et à la dernière étape.
+    prev.setAttribute('aria-disabled', String(n === 0));
+    next.setAttribute('aria-disabled', String(n === steps.length - 1));
+  }
+  prev.addEventListener('click', function () { if (current > 0) show(current - 1); });
+  next.addEventListener('click', function () { if (current < steps.length - 1) show(current + 1); });
+
+  // Sans JavaScript, les quatre étapes restent visibles l'une sous l'autre.
+  get('demo').classList.add('on');
+  get('controls').hidden = false;
+  get('readout').hidden = false;
+  show(0);
+})();
+</script>
+</body>
+</html>
